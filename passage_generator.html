@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ app_name }} - مولد وقائمة القراءة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* الأنماط الأساسية المنسوخة من reading_list.html */
+        :root {
+            --bg-color: #000000;
+            --bar-color: #1a1a1a;
+            --text-color: #ffffff;
+            --link-color: #f7f7f7;
+            --main-hover-color: #00a859;
+            --tool-icon-color: #00bcd4;
+            --card-bg: #2c2c2c;
+            --danger-color: #ff4d4d;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            direction: rtl;
+        }
+        
+        /* HEADER STYLES (منسوخ لضمان الاكتمال) */
+        header {
+            background-color: var(--bar-color);
+            padding: 15px 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        .main-nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--main-hover-color);
+            text-decoration: none;
+        }
+        .nav-links a {
+            color: var(--link-color);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        .nav-links a:hover {
+            background-color: #575757;
+        }
+        /* Flash Messages Styles */
+        .flash-messages {
+            width: 90%;
+            max-width: 800px;
+            margin-top: 10px;
+        }
+        .flash-message {
+            padding: 10px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: right;
+        }
+        .success { background-color: #4CAF50; color: white; }
+        .danger { background-color: #f44336; color: white; }
+        .info { background-color: #2196F3; color: white; }
+        /* END HEADER STYLES */
+
+        main {
+            flex-grow: 1;
+            padding: 40px 20px;
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--main-hover-color);
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--tool-icon-color);
+            padding-bottom: 10px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* ------------------------------------ */
+        /* أنماط نموذج التوليد الجديد */
+        /* ------------------------------------ */
+        .generator-box {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            width: 100%;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border-top: 4px solid var(--tool-icon-color);
+        }
+
+        .generator-box h2 {
+            color: var(--tool-icon-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+
+        .generator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-end; /* لتوحيد محاذاة العناصر */
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: row-reverse; /* لترتيب Label ثم Input/Select */
+            justify-content: flex-start;
+            align-items: center;
+            width: 100%;
+        }
+
+        .form-group label {
+            width: 150px;
+            margin-left: 15px;
+            font-weight: bold;
+            color: #ccc;
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .form-group select {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background-color: #383838;
+            color: var(--text-color);
+            max-width: 300px; /* تحديد عرض معقول للـ select */
+        }
+
+        .generator-button {
+            padding: 12px 25px;
+            background-color: var(--main-hover-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            width: 200px;
+            margin-top: 10px;
+        }
+
+        .generator-button:hover {
+            background-color: #008848;
+        }
+
+        /* ------------------------------------ */
+        /* أنماط قائمة القطع (من reading_list.html) */
+        /* ------------------------------------ */
+        .level-section {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .level-section h2 {
+            background-color: var(--tool-icon-color);
+            color: var(--bg-color);
+            padding: 10px 15px;
+            border-radius: 8px 8px 0 0;
+            margin-top: 0;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .passages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .passage-card {
+            background-color: #383838;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-right: 4px solid var(--main-hover-color);
+        }
+        
+        .passage-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 168, 89, 0.3);
+            background-color: #444;
+        }
+        
+        .passage-card h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: var(--main-hover-color);
+            font-size: 18px;
+        }
+        
+        .passage-card p {
+            margin: 0;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .no-content {
+            padding: 20px;
+            text-align: center;
+            color: #aaa;
+            background-color: #383838;
+            border-radius: 0 0 8px 8px;
+        }
+    </style>
+</head>
+<body>
+    
+    {# تم نسخ الـ header و flash messages لتجنب مشاكل الـ includes #}
+    <header>
+        <div class="main-nav">
+            <a href="{{ url_for('home') }}" class="logo">{{ app_name }}</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}">الرئيسية</a>
+                <a href="{{ url_for('exercises.matching_start') }}">الأنشطة</a>
+                {% if current_user.is_authenticated %}
+                    {# 🛑 تم ربط الروابط غير المعروفة مؤقتاً بالصفحة الرئيسية لحين إنشاء مساراتها #}
+                    <a href="{{ url_for('home') }}">التقدم</a>
+                    <a href="{{ url_for('home') }}">الإعدادات</a>
+                {% endif %}
+                <a href="{{ url_for('home') }}">مساعدة</a>
+                {# تم تبسيط روابط المستخدم #}
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('home') }}" style="color: var(--main-hover-color); margin-right: 15px;">
+                        <i class="fas fa-user-circle"></i> {{ current_user.username }}
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="logout-link"> {# 🟢 تم التعديل هنا #}
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="login-link" style="margin-right: 15px;">
+                        <i class="fas fa-sign-in-alt"></i> دخول
+                    </a>
+                    <a href="{{ url_for('register') }}" class="register-link" style="color: var(--main-hover-color);">
+                        <i class="fas fa-user-plus"></i> تسجيل
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category %} {{ category }} {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main>
+        <h1><i class="fas fa-book-reader"></i> مولد وقائمة قطع القراءة</h1>
+
+        {# ------------------------------------ #}
+        {# 1. نموذج مولد القصص #}
+        {# ------------------------------------ #}
+        <div class="generator-box">
+            <h2><i class="fas fa-magic"></i> توليد قطعة قراءة جديدة (مدعوم بـ Gemini)</h2>
+            
+            <form method="POST" action="{{ url_for('tools.reading_tool_page') }}" class="generator-form">
+                
+                <div class="form-group">
+                    <label for="level">اختيار المستوى اللغوي:</label>
+                    <select id="level" name="level" required>
+                        <option value="" disabled selected>-- اختر مستوى --</option>
+                        {% for level in available_levels %}
+                            <option value="{{ level }}">{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="generator-button">
+                    <i class="fas fa-feather-alt"></i> توليد قصة تعليمية
+                </button>
+            </form>
+        </div>
+        
+        {# ------------------------------------ #}
+        {# 2. عرض قائمة القطع الموجودة #}
+        {# ------------------------------------ #}
+        
+        {% if passages_by_level %}
+            {% for level in available_levels %}
+                <div class="level-section">
+                    <h2>المستوى: {{ level }} ({{ passages_by_level[level]|length }} قطعة)</h2>
+                    
+                    <div class="passages-grid">
+                        {% if passages_by_level[level] %}
+                            {% for passage in passages_by_level[level] %}
+                                <a href="{{ url_for('tools.reading_view', passage_id=passage.id) }}" class="passage-card">
+                                    <h3>{{ passage.title_ar }} ({{ passage.title_en }})</h3>
+                                    <p>المستوى: {{ passage.level }}</p>
+                                    {# سنزيل عرض الكلمات المستهدفة مؤقتاً هنا لأننا لا نملك فلتر from_json في هذا الملف #}
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            <div class="no-content" style="grid-column: 1 / -1;">
+                                <p>لا توجد قطع قراءة محفوظة حالياً لهذا المستوى.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-content" style="width: 100%; max-width: 500px; margin-top: 20px;">
+                <p>لا توجد مستويات لغوية مفعلة لديك بعد، أو لا توجد قطع قراءة محفوظة. استخدم المولد أعلاه لإنشاء واحدة!</p>
+            </div>
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <p>Copyright &copy; 2025 {{ app_name }}</p>
+    </footer>
+
+</body>
+</html>

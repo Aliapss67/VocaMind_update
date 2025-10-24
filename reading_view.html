@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - {{ passage.title_ar }}{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* ==================================== */
+        /* أنماط الحاوية الرئيسية والعنوان */
+        /* ==================================== */
+        .passage-container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .passage-header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--tool-icon-color);
+            padding-bottom: 15px;
+        }
+
+        .passage-header h1 {
+            color: var(--main-hover-color);
+            font-size: 2.2em;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .passage-header h2 {
+            color: #ccc;
+            font-size: 1.4em;
+            margin: 5px 0 0;
+            font-weight: normal;
+        }
+
+        .passage-level {
+            font-size: 1.1em;
+            color: var(--tool-icon-color);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* ==================================== */
+        /* أنماط أقسام النص (الإنجليزي والعربي) */
+        /* ==================================== */
+        .passage-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+
+        .passage-section h3 {
+            color: var(--tool-icon-color);
+            border-bottom: 1px dashed #555;
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        
+        .passage-section pre {
+            white-space: pre-wrap;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin: 0;
+            padding: 10px 0;
+        }
+
+        .english-text {
+            direction: ltr;
+            text-align: left;
+            color: var(--link-color);
+        }
+
+        .arabic-text {
+            direction: rtl;
+            text-align: right;
+            color: #ddd;
+        }
+
+        /* ==================================== */
+        /* أنماط جدول الكلمات المستهدفة */
+        /* ==================================== */
+        .words-table-container {
+            margin-top: 30px;
+            text-align: right;
+        }
+
+        .words-table-container h3 {
+            color: var(--main-hover-color);
+            border-bottom: 2px solid var(--main-hover-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .words-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .words-table th, .words-table td {
+            padding: 12px 15px;
+            text-align: right;
+            border: 1px solid #444;
+        }
+
+        .words-table th {
+            background-color: var(--bar-color);
+            color: var(--tool-icon-color);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .words-table tr:nth-child(even) {
+            background-color: #333;
+        }
+        
+        .words-table tr:hover {
+            background-color: #444;
+        }
+
+        /* ==================================== */
+        /* أنماط أزرار الإجراءات */
+        /* ==================================== */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-buttons button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .print-btn {
+            background-color: var(--main-hover-color);
+            color: var(--bg-color);
+        }
+        .print-btn:hover {
+            background-color: #008848;
+            transform: translateY(-2px);
+        }
+        
+        .back-btn {
+            background-color: var(--tool-icon-color);
+            color: var(--bg-color);
+        }
+        .back-btn:hover {
+            background-color: #0099aa;
+            transform: translateY(-2px);
+        }
+        
+        /* ==================================== */
+        /* أنماط الطباعة */
+        /* ==================================== */
+        @media print {
+            header, footer, .action-buttons {
+                display: none;
+            }
+            .passage-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            body {
+                background-color: #fff;
+                color: #000;
+            }
+            /* إعادة تعيين الألوان للطباعة */
+            .passage-section, .words-table th, .words-table td {
+                border-color: #ccc !important;
+                color: #000 !important;
+            }
+            .words-table tr:nth-child(even) {
+                background-color: #f2f2f2 !important;
+            }
+            .passage-header h1, .passage-header h2, .passage-level, .words-table-container h3, .words-table th {
+                color: #000 !important;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+<div class="action-buttons">
+    <button class="back-btn" onclick="window.history.back()">
+        <i class="fas fa-arrow-right"></i> العودة للقائمة
+    </button>
+    <button class="print-btn" onclick="printPassage()">
+        <i class="fas fa-print"></i> طباعة/تنزيل PDF
+    </button>
+</div>
+
+<div class="passage-container" id="passage-content">
+    
+    <div class="passage-header">
+        <h1>{{ passage.title_ar }}</h1>
+        <h2>{{ passage.title_en }}</h2>
+        <p class="passage-level">المستوى اللغوي: **{{ passage.level }}**</p>
+    </div>
+
+    <div class="passage-section english-text">
+        <h3><i class="fas fa-globe-americas"></i> النص الإنجليزي</h3>
+        <pre>{{ passage.content_en }}</pre>
+    </div>
+
+    <div class="passage-section arabic-text">
+        <h3><i class="fas fa-language"></i> الترجمة العربية</h3>
+        <pre>{{ passage.content_ar }}</pre>
+    </div>
+
+    {% if passage.target_words_json %}
+        {# استخدام فلتر from_json لتحويل JSON النصي إلى كائن بايثون #}
+        {% set words = passage.target_words_json | from_json %}
+        <div class="words-table-container">
+            <h3><i class="fas fa-list-ul"></i> الكلمات والمفردات المستهدفة</h3>
+            {% if words and words|length > 0 %}
+                <table class="words-table">
+                    <thead>
+                        <tr>
+                            <th>الكلمة الإنجليزية</th>
+                            <th>المعنى العربي</th>
+                            <th>نوع الكلمة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for word_entry in words %}
+                            <tr>
+                                <td>{{ word_entry.word }}</td>
+                                <td>{{ word_entry.meaning }}</td>
+                                <td>{{ word_entry.type | default('N/A') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="no-content">لا توجد كلمات مستهدفة محددة لهذه القطعة.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    // دالة الطباعة والتنزيل بصيغة PDF
+    function printPassage() {
+        const element = document.getElementById('passage-content');
+        
+        // إعدادات التصدير (صفحة A4 عمودية)
+        const opt = {
+            margin:       1,
+            filename:     '{{ passage.title_en | replace(" ", "_") | replace(".", "") }}_VocaMind.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, logging: true, dpi: 192, letterRendering: true },
+            jsPDF:        { unit: 'cm', format: 'a4', orientation: 'portrait' }
+        };
+        
+        // استخدام html2pdf لتوليد وحفظ ملف PDF
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+{% endblock %}

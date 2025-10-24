@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة الأنشطة والتمارين{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    {% endblock %}
+
+{% block content %}
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-white mb-2">
+            🚀 اختر نشاطك التعليمي
+        </h1>
+        <p class="text-xl text-[var(--main-hover-color)]">
+            طوّر مفرداتك ومهاراتك اللغوية مع مجموعة متنوعة من التمارين الممتعة.
+        </p>
+    </div>
+
+        <div class="flex flex-col gap-6 max-w-lg mx-auto">
+       
+        {# 1. اختبار المفردات (Multiple Choice) - تم تعديل الرابط لاستخدام exercises #}
+        <a href="{{ url_for('exercises.vocabulary_test') }}" class="block">
+                        <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] border-t-4 border-[var(--main-hover-color)] hover:border-[var(--tool-icon-color)]">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-list-check text-4xl text-[var(--main-hover-color)]"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">اختبار المفردات</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    اختبر معلوماتك باختيار الترجمة الصحيحة للكلمات الإنجليزية. (اختيار من متعدد)
+                </p>
+            </div>
+        </a>
+
+        {# 2. مطابقة الكلمات (Matching) - تم تعديل الرابط لاستخدام exercises #}
+        <a href="{{ url_for('exercises.matching_start') }}" class="block">
+            <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] border-t-4 border-[var(--tool-icon-color)] hover:border-[var(--main-hover-color)]">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-link text-4xl text-[var(--tool-icon-color)]"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">مطابقة الكلمات</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    قم بربط الكلمات الإنجليزية مع معانيها العربية الصحيحة. تدريب سريع وممتع.
+                </p>
+            </div>
+        </a>
+       
+        {# 3. إكمال الكلمات (الإملاء) #}
+        <a href="{{ url_for('exercises.spelling_start') }}" class="block">
+            <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] border-t-4 border-yellow-500 hover:border-[var(--main-hover-color)]">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-keyboard text-4xl text-yellow-500"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">إكمال الكلمات (الإملاء)</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    اكتب الكلمة الإنجليزية المقابلة للترجمة العربية لتحسين إملائك.
+                </p>
+            </div>
+        </a>
+       
+        {# 4. تمرين: ترتيب الجمل - تم تفعيله #}
+        <a href="{{ url_for('exercises.sentence_order_start') }}" class="block">
+            <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:scale-[1.02] border-t-4 border-red-500 hover:border-[var(--main-hover-color)]">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-shuffle text-4xl text-red-500"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">ترتيب الجمل</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    رتّب الكلمات المتناثرة لتشكيل جمل إنجليزية صحيحة وكاملة.
+                </p>
+            </div>
+        </a>
+       
+        {# 5. تمرين: ضع الكلمة المفقودة - (رابط # مؤقت) #}
+        <a href="#" class="block opacity-70 cursor-not-allowed">
+            <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform border-t-4 border-teal-500">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-eraser text-4xl text-teal-500"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">الكلمة المفقودة</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    أكمل الجملة باختيار الكلمة المناسبة من الخيارات المعطاة. (قريباً)
+                </p>
+            </div>
+        </a>
+
+        {# 6. مراجعة الأخطاء - (رابط # مؤقت) #}
+        <a href="#" class="block opacity-70 cursor-not-allowed">
+            <div class="p-6 bg-[var(--card-bg)] rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform border-t-4 border-[var(--main-hover-color)]">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-repeat text-4xl text-[var(--main-hover-color)]"></i>
+                    <h2 class="text-2xl font-bold text-white mr-4">مراجعة الأخطاء</h2>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    راجع وتدرب على الكلمات التي واجهت صعوبة فيها سابقاً لترسيخها. (قريباً)
+                </p>
+            </div>
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - الرئيسية{% endblock %}
+
+{% block content %}
+<style>
+/* ---------------- الصفحة الرئيسية ---------------- */
+.hero-section{text-align:center;margin-bottom:50px;padding:30px;background:linear-gradient(135deg,var(--bar-color) 0%,#001f3f 100%);border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,0.6);width:100%}
+.hero-section h1{font-size:3em;margin-bottom:10px;color:var(--main-hover-color);text-shadow:2px 2px 4px rgba(0,0,0,0.5)}
+.hero-section p{font-size:1.2em;color:#ddd;max-width:600px;margin:0 auto 20px}
+.sections-container{width:100%}
+.section-title{font-size:2.2em;color:var(--link-color);border-bottom:3px solid var(--tool-icon-color);padding-bottom:10px;margin-bottom:30px;text-align:right;font-weight:bold}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;margin-bottom:60px}
+.activity-card{background-color:var(--card-bg);border-radius:15px;padding:25px;text-align:center;transition:0.3s;box-shadow:0 4px 15px rgba(0,0,0,0.3);color:#fff;text-decoration:none}
+.activity-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px rgba(0,0,0,0.5)}
+.activity-card i{font-size:2.5em;margin-bottom:15px;color:var(--main-hover-color)}
+.activity-card h3{font-size:1.3em}
+@media (max-width:768px){
+.hero-section h1{font-size:2.5em}
+.section-title{font-size:1.8em}
+.card-grid{grid-template-columns:1fr}
+}
+</style>
+
+<div class="hero-section">
+    <h1>{{ app_name }}</h1>
+    <p>بوابتك المجانية لتعلم وإتقان المفردات الإنجليزية من خلال التمارين التفاعلية والأدوات الذكية.</p>
+</div>
+
+<div class="sections-container">
+
+    <h2 class="section-title"><i class="fas fa-dumbbell" style="color: var(--main-hover-color); margin-left: 10px;"></i> التمارين والأنشطة</h2>
+    <div class="card-grid">
+                <a href="{{ url_for('exercises.exercises_list') }}" class="activity-card">
+            <i class="fas fa-list-ul"></i>
+            <h3>قائمة التمارين</h3>
+        </a>
+    </div>
+
+    <h2 class="section-title" style="border-bottom-color: var(--tool-icon-color);"><i class="fas fa-tools" style="color: var(--tool-icon-color); margin-left: 10px;"></i> الأدوات المساعدة </h2>
+    <div class="card-grid">
+
+        {# 🟢 تم التعديل: دمج "قواميسي الخاصة" و "القواميس العالمية" في بطاقة واحدة #}
+        <a href="{{ url_for('tools.dictionary_hub') }}" class="activity-card tool-card">
+            <i class="fas fa-atlas"></i> {# أيقونة الأطلس تدل على الشمولية والإدارة #}
+            <h3>إدارة ومراجعة القواميس</h3>
+        </a>
+
+        <a href="{{ url_for('tools.translator_page') }}" class="activity-card tool-card">
+            <i class="fas fa-language"></i>
+            <h3>المترجم السريع</h3>
+            
+        </a>
+
+        <a href="{{ url_for('tools.sentence_generator_page') }}" class="activity-card tool-card">
+            <i class="fas fa-magic"></i>
+            <h3>مُولِّد الجمل من الكلمات</h3>
+        </a>
+
+        {# 🟢 تم استخدام المسار الموحد لصفحة القراءة والتوليد #}
+        <a href="{{ url_for('tools.reading_tool_page') }}" class="activity-card tool-card">
+            <i class="fas fa-file-alt"></i>
+            <h3>مُولِّد قطع القراءة</h3>
+        </a>
+    </div>
+
+    <h2 class="section-title" style="border-bottom-color: var(--main-hover-color);">
+        <i class="fas fa-graduation-cap" style="color: var(--main-hover-color); margin-left: 10px;"></i> الدروس المهمة
+    </h2>
+    <div class="card-grid">
+        <a href="{{ url_for('my_lessons') }}" class="activity-card">
+            <i class="fas fa-book"></i>
+            <h3>My Lessons</h3>
+        </a>
+    </div>
+
+</div>
+{% endblock %}

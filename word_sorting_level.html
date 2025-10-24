@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختيار مستوى ترتيب الكلمات - {{ app_name }}</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; text-align: right; }
+        .container { max-width: 600px; margin: 50px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #5c67f2; text-align: center; margin-bottom: 25px; }
+        .level-selection { display: flex; flex-direction: column; gap: 15px; }
+        .level-selection button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: #5c67f2;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .level-selection button:hover { background-color: #4a54e1; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #5c67f2; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>اختر مستوى ترتيب الكلمات</h2>
+        <form method="POST" action="{{ url_for('word_sorting_level_selection') }}" class="level-selection">
+            {% for level in available_levels %}
+                <button type="submit" name="level" value="{{ level }}">المستوى {{ level }}</button>
+            {% else %}
+                <p>عذراً، لا توجد مستويات متاحة حالياً.</p>
+            {% endfor %}
+        </form>
+        <a href="{{ url_for('practice_list') }}" class="back-link">العودة إلى قائمة الأنشطة</a>
+    </div>
+</body>
+</html>

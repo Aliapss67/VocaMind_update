@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - بدء تمرين المطابقة{% endblock %}
+
+{% block extra_styles %}
+<style>
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859;
+        --button-hover: #00796b;
+        --card-border: #444;
+    }
+
+    .selection-container {
+        max-width: 700px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: var(--activity-bg);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+        color: var(--button-bg);
+        text-align: center;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #3a3a3a;
+        padding-bottom: 10px;
+    }
+
+    h2 {
+        color: #ddd;
+        font-size: 1.5rem;
+        margin-top: 30px;
+        border-bottom: 1px solid var(--card-border);
+        padding-bottom: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .dictionary-card {
+        background-color: #3a3a3a;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s, border 0.2s;
+        border: 2px solid transparent;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dictionary-card:hover {
+        background-color: #4a4a4a;
+    }
+
+    .dictionary-card.selected {
+        border-color: var(--button-bg);
+        background-color: #404040;
+    }
+
+    .dictionary-details span {
+        font-size: 0.9rem;
+        color: #bbb;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        background-color: var(--button-bg);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .submit-btn:hover {
+        background-color: var(--button-hover);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="selection-container">
+    <h1>اختيار مستوى تمرين المطابقة</h1>
+
+    <form method="POST" action="{{ url_for('exercises.matching_generate') }}" id="matchingForm">
+        <input type="hidden" name="level" id="selectedLevel">
+        <input type="hidden" name="dictionary_name" id="selectedDictName">
+        <input type="hidden" name="from_user_dict" id="fromUserDict">
+        <input type="hidden" name="num_words" value="6"> {# تثبيت عدد الكلمات كما طلبت #}
+
+        <h2>القواميس الأصلية (6 كلمات)</h2>
+        <div id="originalDictionaries">
+            {% for dict in original_dictionaries %}
+                <div class="dictionary-card" 
+                     data-level="{{ dict.level }}" 
+                     data-name="{{ dict.name }}" 
+                     data-user-dict="off">
+                    <span>{{ dict.name }}</span>
+                    <span>({{ dict.word_count }} كلمة متاحة)</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if user_dictionaries %}
+            <h2>قواميسك المخصصة (6 كلمات)</h2>
+            <div id="userDictionaries">
+                {% for dict in user_dictionaries %}
+                    <div class="dictionary-card" 
+                         data-name="{{ dict.name }}" 
+                         data-user-dict="on" 
+                         data-level="{{ dict.id }}">
+                        <span>{{ dict.name }}</span>
+                        <span>({{ dict.word_count }} كلمة متاحة)</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="submit-btn" disabled id="startQuizBtn">
+            ابدأ تمرين المطابقة
+        </button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.dictionary-card');
+        const levelInput = document.getElementById('selectedLevel');
+        const nameInput = document.getElementById('selectedDictName');
+        const userDictInput = document.getElementById('fromUserDict');
+        const startBtn = document.getElementById('startQuizBtn');
+
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                // إزالة التحديد من جميع البطاقات أولاً
+                cards.forEach(c => c.classList.remove('selected'));
+                
+                // تحديد البطاقة الحالية
+                this.classList.add('selected');
+
+                // تحديث الحقول المخفية
+                levelInput.value = this.getAttribute('data-level');
+                nameInput.value = this.getAttribute('data-name');
+                userDictInput.value = this.getAttribute('data-user-dict');
+                
+                // تفعيل زر البدء
+                startBtn.disabled = false;
+            });
+        });
+    });
+</script>
+{% endblock %}

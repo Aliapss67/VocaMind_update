@@ -1,0 +1,151 @@
+<nav class="navbar">
+    <div class="navbar-brand">
+        <a href="{{ url_for('home') }}"><i class="fas fa-brain"></i> {{ app_name }}</a>
+    </div>
+    <ul class="navbar-links">
+        
+        <!-- 🚨 تم التعديل: تغيير 'practice.practice_list' إلى 'exercises.new_practice' -->
+        <li><a href="{{ url_for('exercises.new_practice') }}"><i class="fas fa-running"></i> الأنشطة/التمارين</a></li>
+        
+        <!-- 🚨 تم التعديل: تغيير 'dictionary_levels' و 'tools.translator' إلى المسار الموحد 'tools.dictionary' -->
+        <li><a href="{{ url_for('tools.dictionary') }}"><i class="fas fa-book-open"></i> القاموس/المترجم</a></li>
+        
+        <!-- رابط الدروس الجديدة -->
+        <li><a href="{{ url_for('my_lessons') }}"><i class="fas fa-graduation-cap"></i> دروس</a></li>
+
+        <li class="dropdown">
+            <a href="#" class="dropbtn"><i class="fas fa-tools"></i> أدوات</a>
+            <div class="dropdown-content">
+                <!-- الأدوات المتاحة -->
+                <!-- 🟢 تم التعديل: استخدام اسم الدالة الصحيح لـ url_for -->
+                <a href="{{ url_for('tools.sentence_generator_page') }}">مولد الجمل</a>
+                <a href="{{ url_for('tools.generate_story') }}">مولد قطع القراءة</a>
+                <!-- يتم تضمين رابط إدارة القواميس فقط للمستخدمين المسجلين -->
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('tools.dictionary') }}">قواميسي الخاصة</a>
+                {% endif %}
+            </div>
+        </li>
+
+        <!-- 🆕 رابط الملف الشخصي/المصادقة -->
+        {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('auth.profile') }}"><i class="fas fa-user-circle"></i> ملفي</a></li>
+        <li><a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> خروج</a></li>
+        {% else %}
+        <li><a href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> دخول</a></li>
+        {% endif %}
+
+    </ul>
+</nav>
+
+<style>
+/* يجب أن تكون هذه الأنماط موجودة في ملف styles.css ولكن يمكنك وضعها مؤقتًا هنا إذا لم يكن لديك الملف الخارجي */
+.navbar {
+    /* تم التحديث لاستخدام متغيرات CSS الافتراضية */
+    background-color: var(--bar-color, #001f3f); 
+    color: white;
+    padding: 10px 30px; /* تقليل الارتفاع قليلاً */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    direction: rtl; 
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.navbar a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s, color 0.3s;
+    font-weight: 500;
+}
+.navbar a:hover {
+    background-color: var(--main-hover-color, #007bff); /* استخدام لون التظليل */
+    color: var(--text-color, #fff);
+}
+.navbar-brand a {
+    font-size: 1.6em;
+    font-weight: bold;
+}
+.navbar-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+.navbar-links li {
+    margin-left: 10px;
+    position: relative; 
+}
+
+/* القائمة المنسدلة */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--bar-color, #001f3f);
+    min-width: 180px;
+    z-index: 10;
+    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.4);
+    top: 100%; 
+    right: 0; 
+    border-radius: 5px;
+    overflow: hidden;
+    padding: 5px 0;
+    margin-top: 5px;
+}
+.dropdown-content a {
+    color: white;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: right;
+    margin: 0 5px;
+}
+.dropdown-content a:hover {
+    background-color: var(--main-hover-color, #007bff);
+}
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* 🆕 تصميم إضافي للـ icon والـ text */
+.navbar a i {
+    margin-left: 5px;
+}
+
+/* 🆕 استجابة للهواتف المحمولة */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        align-items: flex-end;
+        padding: 10px 20px;
+    }
+    .navbar-links {
+        flex-direction: column;
+        width: 100%;
+        margin-top: 10px;
+        align-items: flex-end;
+    }
+    .navbar-links li {
+        margin: 5px 0;
+        width: 100%;
+        text-align: right;
+    }
+    .navbar-links li a {
+        display: block;
+        padding: 10px;
+    }
+    .dropdown {
+        width: 100%;
+    }
+    .dropdown-content {
+        position: static; /* السماح للقائمة المنسدلة بالتدفق في وضع الهاتف */
+        width: 90%;
+        margin-right: 10%;
+    }
+}
+</style>

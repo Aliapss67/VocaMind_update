@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}رتب الجملة - VocaMind{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* ----------------------------------
+    * ستايلات النيون الأخضر الداكن (VocaMind Theme)
+    * تعريف الألوان للـ CSS التقليدي
+    * ---------------------------------- */
+    :root {
+        --neon-green: #00ff00;
+        --dark-bg: #121212;
+        --card-bg: #1e1e1e;
+        --token-bg: #000000;
+        --text-dark: #121212;
+    }
+    
+    body {
+        background-color: var(--dark-bg) !important; 
+        color: #e0e0e0;
+    }
+    
+    /* ----------------------------------
+    * حاوية التمرين الرئيسية
+    * ---------------------------------- */
+    .exercise-container-style {
+        max-width: 1000px; /* زيادة العرض قليلاً لتحسين المساحة */
+        background-color: var(--card-bg) !important; 
+        border: 4px solid var(--neon-green) !important; /* حدود نيون خضراء أكثر سمكاً */
+        border-radius: 20px;
+        box-shadow: 0 0 40px rgba(0, 255, 0, 0.7); /* توهج نيون قوي */
+        min-height: 50vh;
+    }
+
+    /* ----------------------------------
+    * شريط التقدم (Progress Bar)
+    * ---------------------------------- */
+    .progress-bar-container {
+        height: 15px;
+        background-color: #282828;
+        border-radius: 9999px; /* مدور بالكامل */
+    }
+    .progress-bar {
+        background-color: var(--neon-green);
+        transition: width 0.4s ease;
+        border-radius: 9999px;
+    }
+    
+    /* ----------------------------------
+    * منطقة بنك الكلمات (Word Bank)
+    * ---------------------------------- */
+    .word-bank {
+        min-height: 120px;
+        border: 2px dashed #009900;
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        direction: rtl; /* لترتيب العناصر النصية */
+        justify-content: center; /* توسيط الكلمات المبعثرة */
+        gap: 12px;
+        background-color: #282828; 
+    }
+
+    /* ----------------------------------
+    * منطقة الجملة المجمعة (Sentence Area)
+    * ---------------------------------- */
+    .sentence-area {
+        min-height: 100px;
+        border: 3px solid var(--neon-green); 
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        background-color: var(--token-bg);
+        align-items: center;
+        direction: rtl; 
+        
+        /* لضمان أن ترتيب الكلمات الجديدة يظهر من اليمين لليسار */
+        flex-direction: row-reverse; 
+        
+        /* 🔑 التعديل الحاسم: لجعل المحتوى يبدأ من اليسار */
+        justify-content: flex-start; 
+    }
+
+    /* ----------------------------------
+    * توكن الكلمة (Word Token) - الأسلوب المشترك
+    * ---------------------------------- */
+    .word-token {
+        cursor: pointer;
+        padding: 12px 18px; /* حشوة أكبر */
+        border-radius: 8px;
+        font-weight: 700;
+        transition: all 0.2s;
+        user-select: none;
+        box-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+        font-size: 1.3rem; /* خط أكبر */
+        text-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* ستايل الكلمات المتاحة في البنك */
+    .word-bank .word-token {
+        background-color: var(--token-bg); 
+        color: var(--neon-green); 
+        border: 1px solid var(--neon-green);
+    }
+    
+    /* ستايل الكلمات في منطقة الجملة (المرتبة) */
+    .sentence-area .word-token {
+        background-color: var(--neon-green); 
+        color: var(--text-dark); /* نص أسود داكن */
+        border: 1px solid #00cc00;
+    }
+    
+    .word-token:hover {
+        opacity: 0.9;
+        transform: scale(1.05); 
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+    }
+
+    /* ----------------------------------
+    * الأزرار (Buttons) - تحويل من Bootstrap إلى Tailwind
+    * ---------------------------------- */
+    .btn-style {
+        font-weight: 900;
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+        transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5); /* ظل لتأثير 3D */
+    }
+
+    /* زر التحقق (Success/Neon Green) */
+    #check-button {
+        background-color: var(--neon-green) !important;
+        color: var(--text-dark) !important;
+        border: 2px solid var(--text-dark) !important;
+        box-shadow: 0 5px 0 #009900;
+    }
+
+    #check-button:hover:not(:disabled) {
+        background-color: #33ff33 !important;
+        box-shadow: 0 2px 0 #007700;
+        transform: translateY(3px);
+    }
+
+    /* زر الإعادة (Secondary/Dark Grey) */
+    #reset-button {
+        background-color: #444444 !important;
+        color: #ffffff !important;
+        border: 2px solid #666666 !important;
+        box-shadow: 0 5px 0 #222222;
+    }
+    
+    #reset-button:hover:not(:disabled) {
+        background-color: #555555 !important;
+        box-shadow: 0 2px 0 #333333;
+        transform: translateY(3px);
+    }
+    
+    /* حالة الإيقاف */
+    .btn-style:disabled {
+        background-color: #333333 !important;
+        border-color: #555555 !important;
+        color: #aaaaaa !important;
+        box-shadow: none !important;
+        transform: none !important;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-center w-full my-10">
+    <div class="exercise-container-style p-8 mx-4 w-full">
+        <h3 class="text-center mb-6 font-extrabold text-3xl" style="color: var(--neon-green);">
+            رتب الكلمات لتكوين الجملة
+        </h3>
+
+        {# شريط التقدم #}
+        <div class="progress-bar-container mb-4">
+            <div class="progress-bar" role="progressbar" style="width: {{ progress_percent }}%;" 
+                 aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+            </div>
+        </div>
+        <p class="text-end font-bold text-lg mb-8" style="color: var(--neon-green);">
+            الجملة الحالية: {{ progress }}
+        </p>
+
+        {# منطقة الجملة المجمعة #}
+        <div id="sentence-area" class="sentence-area mb-8 shadow-xl">
+        </div>
+
+        {# منطقة بنك الكلمات #}
+        <div id="word-bank" class="word-bank mb-10 shadow-lg">
+            {% for word in shuffled_words %}
+                <span class="word-token" data-word="{{ word }}">{{ word }}</span>
+            {% endfor %}
+        </div>
+        
+        {# أزرار التحكم #}
+        <div class="flex justify-center space-x-4 space-x-reverse">
+            <button id="check-button" class="btn-style px-12" disabled>تحقق</button>
+            <button id="reset-button" class="btn-style px-12" disabled>إعادة</button>
+        </div>
+        
+        <form id="submit-form" method="POST" action="{{ url_for('exercises.take_sentence_order') }}" style="display: none;">
+            <input type="hidden" name="user_sentence" id="user-sentence-input">
+            <input type="hidden" name="original_sentence" value="{{ current_question.original_sentence }}">
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const wordBank = document.getElementById('word-bank');
+        const sentenceArea = document.getElementById('sentence-area');
+        const checkButton = document.getElementById('check-button');
+        const resetButton = document.getElementById('reset-button');
+        const submitForm = document.getElementById('submit-form');
+        const userSentenceInput = document.getElementById('user-sentence-input');
+        
+        // **وظيفة مساعدة لتحديث حالة الأزرار**
+        function updateButtonStates() {
+            resetButton.disabled = sentenceArea.children.length === 0;
+            checkButton.disabled = wordBank.children.length > 0;
+        }
+
+        // الوظيفة الأساسية لنقل التوكن
+        function moveToken(token, fromArea, toArea) {
+            toArea.appendChild(token);
+            updateButtonStates();
+        }
+
+        // معالج النقر لنقل الكلمة من البنك إلى منطقة الجملة
+        wordBank.addEventListener('click', function(e) {
+            if (e.target.classList.contains('word-token')) {
+                moveToken(e.target, wordBank, sentenceArea);
+            }
+        });
+
+        // معالج النقر لنقل الكلمة من منطقة الجملة إلى البنك
+        sentenceArea.addEventListener('click', function(e) {
+            if (e.target.classList.contains('word-token')) {
+                moveToken(e.target, sentenceArea, wordBank);
+            }
+        });
+
+        // **تعزيز وظيفة الإعادة:** حفظ الترتيب الأولي للكلمات الأصلية
+        const initialWordOrder = Array.from(wordBank.children).map(token => token.getAttribute('data-word'));
+        
+        // معالج زر الإعادة (نقل كل الكلمات من الجملة إلى البنك بالترتيب الأولي)
+        resetButton.addEventListener('click', function() {
+            const tokensToMove = Array.from(sentenceArea.children);
+            
+            // نقل التوكنز إلى البنك أولاً
+            tokensToMove.forEach(token => wordBank.appendChild(token));
+            
+            // إعادة الفرز في بنك الكلمات بناءً على الترتيب الأصلي
+            const currentBankTokens = Array.from(wordBank.children);
+            
+            currentBankTokens.sort((a, b) => {
+                const wordA = a.getAttribute('data-word');
+                const wordB = b.getAttribute('data-word');
+                const indexA = initialWordOrder.indexOf(wordA);
+                const indexB = initialWordOrder.indexOf(wordB);
+                return indexA - indexB;
+            }).forEach(token => wordBank.appendChild(token)); // إعادة إضافة العناصر بالترتيب الجديد
+
+            updateButtonStates();
+        });
+
+        // معالج زر التحقق (إرسال الجملة)
+        checkButton.addEventListener('click', function() {
+            if (wordBank.children.length === 0) {
+                // تجميع الجملة المدخلة
+                const userSentence = Array.from(sentenceArea.children)
+                    .map(token => token.getAttribute('data-word'))
+                    .join(' ');
+                
+                userSentenceInput.value = userSentence;
+                submitForm.submit();
+            } else {
+                alert("الرجاء استخدام جميع الكلمات المتاحة أولاً.");
+            }
+        });
+        
+        // التحديث عند التحميل الأولي
+        updateButtonStates();
+    });
+</script>
+{% endblock %}

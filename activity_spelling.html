@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}تحدي الإملاء - المستوى {{ level }}{% endblock %}
+
+{% block content %}
+    <div class="activity-container">
+        
+        <div class="activity-header">
+            {% if is_corrective_mode %}
+                <h1 style="color: #dc3545;">وضع التصحيح الإجباري ⚠️</h1>
+                <p>يجب كتابة الكلمة الصحيحة المعروضة أدناه بشكل دقيق قبل المتابعة.</p>
+            {% else %}
+                <h1>تحدي الإملاء (Spelling Challenge)</h1>
+                <p>اكتب الإملاء الإنجليزي للكلمة العربية التالية.</p>
+            {% endif %}
+            
+            <span class="level-tag">المستوى: {{ level }}</span>
+        </div>
+        
+        {# عرض رسائل الفلاش (Success/Danger) #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="spelling-card">
+            
+            {% if is_corrective_mode %}
+                {# وضع التصحيح: نعرض الكلمة الصحيحة ونطالب المستخدم بإعادة كتابتها #}
+                <div class="correct-word-display">
+                    <p>الكلمة الصحيحة:</p>
+                    <h2 class="correct-spelling">{{ word.english_word }}</h2>
+                    <p class="translation-hint">المعنى: {{ word.translation }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('spelling_question') }}" class="spelling-form">
+                    <label for="spelling_input">أعد كتابة الكلمة الصحيحة:</label>
+                    <input type="text" id="spelling_input" name="spelling_input" required autofocus placeholder="اكتب {{ word.english_word }}">
+                    <input type="hidden" name="word_id" value="{{ word.id }}">
+                    <button type="submit" class="btn btn-primary">تأكيد التصحيح</button>
+                </form>
+
+            {% else %}
+                {# الوضع العادي: عرض التلميح العربي وطلب الإملاء الإنجليزي #}
+                <div class="translation-hint-box">
+                    <p>الكلمة المستهدفة:</p>
+                    <h2 class="translation-hint">{{ word.translation }}</h2>
+                </div>
+                
+                <form method="POST" action="{{ url_for('spelling_question') }}" class="spelling-form">
+                    <label for="spelling_input">اكتب الإملاء الإنجليزي:</label>
+                    <input type="text" id="spelling_input" name="spelling_input" required autofocus placeholder="اكتب الكلمة هنا...">
+                    <input type="hidden" name="word_id" value="{{ word.id }}">
+                    <button type="submit" class="btn btn-primary">تحقق</button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block custom_styles %}
+<style>
+    .activity-container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    .activity-header h1 {
+        color: #007bff;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    .level-tag {
+        display: inline-block;
+        padding: 5px 15px;
+        background-color: #ffc107;
+        color: #333;
+        border-radius: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    .spelling-card {
+        padding: 30px;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        margin-top: 20px;
+        background-color: #f8f9fa;
+    }
+    .translation-hint-box {
+        margin-bottom: 25px;
+    }
+    .translation-hint-box p, .correct-word-display p {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+    .translation-hint {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #343a40;
+    }
+    .correct-word-display {
+        margin-bottom: 25px;
+        padding: 10px;
+        border: 2px dashed #dc3545;
+        border-radius: 8px;
+    }
+    .correct-spelling {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #28a745; /* اللون الأخضر للكلمة الصحيحة */
+        direction: ltr; /* لضمان عرض الكلمة الإنجليزية بشكل صحيح */
+    }
+    .spelling-form label {
+        display: block;
+        font-size: 1rem;
+        margin-bottom: 10px;
+        color: #495057;
+    }
+    .spelling-form input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 1.2rem;
+        text-align: center;
+        direction: ltr;
+    }
+    .spelling-form button {
+        background-color: #007bff;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        transition: background-color 0.3s;
+    }
+    .spelling-form button:hover {
+        background-color: #0056b3;
+    }
+</style>
+{% endblock %}

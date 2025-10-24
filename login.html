@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول / إنشاء حساب{% endblock %}
+
+{% block content %}
+<style>
+    /* 🎨 تنسيقات نموذج الدخول وإنشاء الحساب */
+    .auth-container {
+        max-width: 450px;
+        margin: 50px auto;
+        padding: 30px;
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .auth-container h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: var(--main-hover-color);
+        border-bottom: 2px solid var(--tool-icon-color);
+        padding-bottom: 10px;
+        font-size: 1.8em;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        color: var(--text-color);
+        font-weight: 600 !important; /* لضمان تطبيق الخط الغامق */
+        display: block;
+        margin-bottom: 5px;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--bar-color);
+        border-radius: 8px;
+        background-color: var(--input-bg, #1a1a1a); 
+        color: var(--text-color);
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .form-control:focus {
+        border-color: var(--main-hover-color);
+        box-shadow: 0 0 0 3px rgba(0, 170, 204, 0.3);
+        outline: none;
+    }
+    .btn-auth {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background-color: var(--main-color);
+        color: white;
+        font-size: 1.1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.1s;
+    }
+    .btn-auth:hover {
+        background-color: var(--main-hover-color); 
+        transform: translateY(-1px);
+    }
+    .toggle-form {
+        text-align: center;
+        margin-top: 25px;
+        font-size: 0.95em;
+        color: var(--text-color);
+    }
+    .toggle-link {
+        color: var(--link-color);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+    .toggle-link:hover {
+        color: var(--main-hover-color);
+    }
+    /* تنسيقات الرسائل الومضية (Flashed Messages) */
+    .alert {
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: right;
+        font-weight: 500;
+        transition: opacity 0.3s ease-out;
+    }
+    .alert-success {
+        background-color: #4CAF50; /* أخضر */
+        color: white;
+    }
+    .alert-danger {
+        background-color: #f44336; /* أحمر */
+        color: white;
+    }
+    .alert-info {
+        background-color: #2196F3; /* أزرق */
+        color: white;
+    }
+</style>
+
+<div class="auth-container">
+    <h2 id="auth-title">تسجيل الدخول</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category if category in ['success', 'danger', 'info'] else 'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" id="auth-form" action="{{ url_for('auth.login') }}">
+        
+        <!-- حقول تسجيل الدخول الأساسية -->
+        <div class="form-group">
+            <label for="username_input">اسم المستخدم</label>
+            <!-- تم توحيد الـ id إلى username_input و password_input -->
+            <input type="text" class="form-control" id="username_input" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password_input">كلمة السر</label>
+            <input type="password" class="form-control" id="password_input" name="password" required>
+        </div>
+        
+        <!-- حقول التسجيل الإضافية (تظهر عند التبديل) -->
+        <div id="signup-fields" style="display: none;">
+            <div class="form-group">
+                <label for="email_signup">البريد الإلكتروني (اختياري)</label>
+                <input type="email" class="form-control" id="email_signup" name="email"> 
+            </div>
+            <div class="form-group">
+                <label for="password_confirm">تأكيد كلمة السر</label>
+                <input type="password" class="form-control" id="password_confirm" name="password_confirm">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-auth" id="auth-button">تسجيل الدخول</button>
+    </form>
+
+    <div class="toggle-form">
+        <p>
+            لا تملك حساباً؟ 
+            <span class="toggle-link" onclick="toggleAuthForm()">إنشاء حساب جديد</span>
+        </p>
+    </div>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+<script>
+    // 🛠️ يتم استخدام سلاسل نصية ثابتة للمسارات لتجنب أخطاء url_for أثناء التهيئة
+    const LOGIN_URL = "{{ url_for('auth.login') }}"; 
+    const SIGNUP_URL = "/auth/signup"; 
+
+    function toggleAuthForm() {
+        const title = document.getElementById('auth-title');
+        const form = document.getElementById('auth-form');
+        const signupFields = document.getElementById('signup-fields');
+        const button = document.getElementById('auth-button');
+        const toggleLink = document.querySelector('.toggle-link');
+        
+        // حقول التسجيل التي تحتاج إلى تعيين خاصية required
+        const passwordConfirm = document.getElementById('password_confirm');
+        const emailSignup = document.getElementById('email_signup');
+
+        // إذا كان الفورم الحالي هو تسجيل الدخول
+        if (form.action.includes(LOGIN_URL.split('?')[0])) { // تم إضافة split('?')[0] لضمان المقارنة الصحيحة
+            // التحويل إلى إنشاء حساب
+            form.action = SIGNUP_URL; 
+            title.textContent = "إنشاء حساب جديد";
+            button.textContent = "إنشاء الحساب";
+            toggleLink.textContent = "تسجيل الدخول";
+            signupFields.style.display = 'block';
+            
+            // جعل حقل تأكيد كلمة السر مطلوبًا
+            if (passwordConfirm) {
+                passwordConfirm.required = true;
+            }
+            // تم ترك حقل الإيميل *غير مطلوب* في الـ HTML، لكن يمكن أن يُطلب في الـ JS إذا أردت. سنتركه اختياريًا كما كان.
+            // if (emailSignup) { emailSignup.required = true; }
+
+        } else {
+            // التحويل إلى تسجيل الدخول
+            form.action = LOGIN_URL; 
+            title.textContent = "تسجيل الدخول";
+            button.textContent = "تسجيل الدخول";
+            toggleLink.textContent = "إنشاء حساب جديد";
+            signupFields.style.display = 'none';
+            
+            // إزالة خاصية required من حقول التسجيل
+            if (passwordConfirm) {
+                passwordConfirm.required = false;
+            }
+            if (emailSignup) {
+                emailSignup.required = false;
+            }
+        }
+    }
+</script>
+{% endblock scripts %}

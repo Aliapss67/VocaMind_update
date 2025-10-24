@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ app_name }} - مولد القصص</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* استيراد الأنماط الأساسية */
+        :root {
+            --bg-color: #000000;
+            --bar-color: #1a1a1a;
+            --text-color: #ffffff;
+            --link-color: #f7f7f7;
+            --main-hover-color: #00a859;
+            --tool-icon-color: #00bcd4;
+            --card-bg: #2c2c2c;
+            --card-hover-shadow: rgba(0, 168, 89, 0.5);
+            --danger-color: #ff4d4d;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            direction: rtl;
+        }
+        
+        /* HEADER STYLES */
+        header {
+            background-color: var(--bar-color);
+            padding: 15px 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        .main-nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--main-hover-color);
+            text-decoration: none;
+        }
+        .nav-links a {
+            color: var(--link-color);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        .nav-links a:hover {
+            background-color: #575757;
+        }
+        /* END HEADER STYLES */
+
+        /* Flash Messages Styles */
+        .flash-messages {
+            width: 90%;
+            max-width: 800px;
+            margin-top: 10px;
+        }
+        .flash-message {
+            padding: 10px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: right;
+        }
+        .success { background-color: #4CAF50; color: white; }
+        .danger { background-color: #f44336; color: white; }
+        .info { background-color: #2196F3; color: white; }
+        /* End Flash Messages Styles */
+        
+        main {
+            flex-grow: 1;
+            padding: 40px 20px;
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            color: var(--tool-icon-color);
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--tool-icon-color);
+            padding-bottom: 10px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .generator-form {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--tool-icon-color);
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: var(--text-color);
+            font-size: 16px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        
+        textarea {
+            min-height: 80px;
+        }
+
+        button {
+            background-color: var(--main-hover-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #00cc66;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: none;
+            margin-left: 10px;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--text-color);
+            border-radius: 50%;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* قسم النتائج */
+        .results-section {
+            width: 100%;
+            min-height: 200px;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .results-section h2 {
+            color: var(--tool-icon-color);
+            border-bottom: 1px dashed #444;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        #result-link-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        #result-link {
+            text-decoration: none;
+            color: var(--main-hover-color);
+            font-size: 18px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        
+        #result-link:hover {
+            color: #00cc66;
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="main-nav">
+            <a href="{{ url_for('home') }}" class="logo">{{ app_name }}</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}">الرئيسية</a>
+                <a href="{{ url_for('practice.practice_list') }}">الأنشطة</a> 
+                <a href="{{ url_for('help_page') }}">مساعدة</a>
+                </nav>
+        </div>
+    </header>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category %} {{ category }} {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    
+    <main>
+        <h1><i class="fas fa-feather-alt"></i> مولد القصص والقطع</h1>
+        
+        <div class="generator-form">
+            <div class="form-group">
+                <label for="level">اختَر المستوى اللغوي للقصة:</label>
+                <select id="level">
+                    {% for level in available_levels %}
+                        <option value="{{ level }}">{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="target_words">كلمات مستهدفة (اختياري - 5 كلمات كحد أقصى):</label>
+                <textarea id="target_words" placeholder="أدخل كلماتك مفصولة بفاصلة (مثال: acquire, structure, transfer)"></textarea>
+                <small style="color: #aaa;">سيحاول الذكاء الاصطناعي تضمين هذه الكلمات في القصة.</small>
+            </div>
+            
+            <button id="generate-btn" onclick="generatePassage()">
+                توليد القصة وحفظها
+                <div id="spinner" class="loading-spinner"></div>
+            </button>
+        </div>
+        
+        <div class="results-section">
+            <h2><i class="fas fa-clipboard-list"></i> نتيجة التوليد</h2>
+            <p id="result-message" style="color: #ccc;">اضغط على "توليد القصة" للبدء.</p>
+            <div id="result-link-container" style="display: none;">
+                <a id="result-link" href="#"><i class="fas fa-external-link-alt"></i> مراجعة القصة التي تم توليدها الآن</a>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>Copyright &copy; 2025 {{ app_name }}</p>
+    </footer>
+
+    <script>
+        async function generatePassage() {
+            const level = document.getElementById('level').value;
+            const targetWords = document.getElementById('target_words').value;
+            const generateBtn = document.getElementById('generate-btn');
+            const resultMessage = document.getElementById('result-message');
+            const resultLinkContainer = document.getElementById('result-link-container');
+
+            // 1. تفعيل وضع التحميل
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = 'جاري التوليد... <div id="spinner" class="loading-spinner" style="display: block;"></div>';
+            resultMessage.textContent = 'الرجاء الانتظار، قد تستغرق عملية توليد قصة ذات جودة عالية بضع ثوانٍ...';
+            resultLinkContainer.style.display = 'none';
+
+            try {
+                // 2. إرسال الطلب إلى API
+                const response = await fetch("{{ url_for('tools.api_generate_reading_passage') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        level: level,
+                        target_words: targetWords
+                    })
+                });
+
+                const data = await response.json();
+
+                // 3. معالجة الاستجابة
+                if (data.success) {
+                    resultMessage.textContent = `نجاح! تم توليد القصة "${data.passage_data.title_ar}" وحفظها في قاعدة البيانات.`;
+                    
+                    const resultLink = document.getElementById('result-link');
+                    // الإصلاح هنا: تم تغيير 'practice.reading_view' إلى 'reading_view'
+                    resultLink.href = "{{ url_for('reading_view', passage_id=0) }}".replace('/0', '/' + data.passage_id);
+                    resultLinkContainer.style.display = 'block';
+                    
+                    // استخدام دالة flash لرسالة النجاح
+                    flash("تم توليد قصة جديدة بنجاح!", 'success');
+                } else {
+                    resultMessage.textContent = `فشل التوليد: ${data.message}`;
+                    flash(`فشل التوليد: ${data.message}`, 'danger');
+                }
+
+            } catch (error) {
+                console.error('Error generating passage:', error);
+                resultMessage.textContent = 'حدث خطأ غير متوقع أثناء الاتصال بالخادم أو API.';
+                flash('حدث خطأ غير متوقع أثناء الاتصال بالخادم أو API.', 'danger');
+            } finally {
+                // 4. تعطيل وضع التحميل
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = 'توليد القصة وحفظها';
+            }
+        }
+        
+        // دالة لعرض رسائل Flash ديناميكياً
+        function flash(message, category = 'info') {
+            const container = document.querySelector('.flash-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flash-message ${category}`;
+            msgDiv.innerHTML = message;
+            container.appendChild(msgDiv);
+            setTimeout(() => {
+                msgDiv.style.opacity = 0;
+                msgDiv.style.transition = 'opacity 0.5s';
+                setTimeout(() => msgDiv.remove(), 500);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

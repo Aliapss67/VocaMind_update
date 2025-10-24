@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ app_name }} - Personal Review</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --bar-color: #1a1a1a;
+            --text-color: #ffffff;
+            --link-color: #f7f7f7;
+            --list-bg: #2c2c2c;
+            --remove-color: #f44336;
+            --remove-hover: #d32f2f;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+        }
+
+        header {
+            /* نفس تصميم الهيدر */
+            background-color: var(--bar-color);
+            padding: 15px 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+        
+        main {
+            flex-grow: 1;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .list-container {
+            background-color: var(--list-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            border-top: 3px solid #ffc107;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        .word-item:last-child {
+            border-bottom: none;
+        }
+
+        .word-info {
+            flex-grow: 1;
+            text-align: right;
+        }
+        .word-info strong {
+            font-size: 18px;
+            color: var(--link-color);
+        }
+        .word-info span {
+            color: #ccc;
+            margin-right: 15px;
+        }
+
+        .remove-button {
+            background-color: var(--remove-color);
+            color: var(--text-color);
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+        .remove-button:hover {
+            background-color: var(--remove-hover);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #ffc107;
+            text-decoration: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <header>
+        <a href="/" class="logo">{{ app_name }}</a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/activities">Activities</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1 style="color:var(--link-color); margin-bottom: 30px;">كلماتي التي أخطأت فيها</h1>
+        
+        {% if failed_words %}
+            <div class="list-container">
+                {% for word in failed_words %}
+                    <div class="word-item">
+                        <div class="word-info">
+                            <strong>{{ word.english_word }}</strong>
+                            <span>({{ word.translation }} - المستوى: {{ word.level }})</span>
+                        </div>
+                        <form action="{{ url_for('remove_from_list', word_id=word.id) }}" method="POST">
+                            <button type="submit" class="remove-button">تم إتقانها (إزالة)</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="list-container" style="text-align: center;">
+                <p style="color: #4CAF50; font-size: 20px;">تهانينا! قائمة المراجعة الذاتية فارغة. استمر في المراجعة!</p>
+            </div>
+        {% endif %}
+
+        <a href="{{ url_for('activities_list') }}" class="back-link">العودة إلى قائمة الأنشطة</a>
+    </main>
+</body>
+</html>

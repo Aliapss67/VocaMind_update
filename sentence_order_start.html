@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}تمرين ترتيب الجمل - VocaMind{% endblock %}
+
+{% block extra_styles %}  {# 🔑 التعديل الحاسم هنا: تغيير الاسم إلى extra_styles #}
+<style>
+    /* ------------------- إعادة تعريف ألواننا الخضراء الساطعة ------------------- */
+    :root {
+        --neon-green: #00ff00;
+        --dark-bg: #111111;
+        --card-bg-dark: #1a1a1a;
+        --input-bg-dark: #2c2c2c;
+        --text-color: #f0f0f0;
+    }
+    /* ضمان أن الخلفية سوداء دائماً */
+    html, body {
+        background-color: #000000 !important;
+        color: var(--text-color);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding-top: 20px;
+    }
+
+    /* ------------------- بطاقة الواجهة (بديل الجدول الكبير) ------------------- */
+    .exercise-card-tailwind {
+        background-color: var(--card-bg-dark) !important;
+        border: 4px solid var(--neon-green) !important;
+        box-shadow: 0 0 70px rgba(0, 255, 0, 0.6) !important;
+        padding: 60px; 
+        border-radius: 20px;
+        width: 95%; 
+        max-width: 1300px;
+        min-height: 60vh;
+    }
+
+    .exercise-card-tailwind h2 {
+        color: var(--neon-green) !important;
+        font-weight: 900;
+        font-size: 2.5rem;
+        text-shadow: 0 0 15px rgba(0, 255, 0, 1);
+        border-bottom: 2px solid #005500;
+        padding-bottom: 15px;
+        margin-bottom: 40px;
+    }
+
+    /* ------------------- حقول الإدخال (Select/Input) ------------------- */
+    .form-input-tailwind {
+        background-color: var(--neon-green) !important; /* خلفية خضراء ساطعة */
+        color: #000000 !important; /* 💡 النص أسود */
+        border: 2px solid #00aa00 !important;
+        box-shadow: none !important;
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: 600; 
+    }
+    .form-input-tailwind:focus {
+        border-color: #000000 !important; 
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.9) !important;
+    }
+    .form-label-tailwind {
+        color: var(--neon-green) !important;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+    
+    /* ------------------- زر بدء التمرين (الزر الواضح) ------------------- */
+    .btn-submit-large-tailwind {
+        background-color: var(--neon-green) !important; 
+        border: 4px solid #000000 !important; 
+        color: #000000 !important; 
+        font-weight: 900;
+        padding: 25px 30px;
+        font-size: 1.8rem;
+        border-radius: 10px;
+        transition: background-color 0.2s;
+        box-shadow: 0 5px 0 #009900; 
+    }
+    .btn-submit-large-tailwind:hover {
+        background-color: #00cc00 !important;
+        box-shadow: 0 2px 0 #007700;
+        transform: translateY(3px);
+    }
+    .btn-submit-large-tailwind:disabled {
+        background-color: #333333 !important;
+        border-color: #555555 !important;
+        color: #aaaaaa !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    @media (max-width: 992px) {
+        .exercise-card-tailwind {
+             padding: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-center items-center w-full my-10">
+    <div class="exercise-card-tailwind mx-auto">
+        
+        <h2 class="text-center">تمرين: ترتيب الجمل (Sentence Ordering)</h2>
+
+        <p class="text-center text-gray-300 text-lg mb-10">
+            **ابدأ التحدي:** اختر مستوى الجملة وعدد الجمل لبدء تمرين ترتيب الكلمات لتكوين الجملة الصحيحة.
+        </p>
+        
+        <form method="POST" action="{{ url_for('exercises.sentence_order_generate') }}" class="space-y-8">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <div class="p-5 rounded-xl border border-main-hover-color bg-gray-900 shadow-xl">
+                    <label for="level_select" class="form-label-tailwind block">1. اختيار مستوى الجمل (CEFR):</label>
+                    <select class="form-input-tailwind w-full rounded-lg" id="level_select" name="level" required>
+                        {% for dict in original_dictionaries %}
+                            <option value="{{ dict.level }}">{{ dict.name }} ({{ dict.word_count }} جملة)</option>
+                        {% else %}
+                             <option value="" disabled selected>لا توجد مستويات متاحة (ربما لم يتم إضافة جمل بعد)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="p-5 rounded-xl border border-main-hover-color bg-gray-900 shadow-xl">
+                    <label for="num_words_input" class="form-label-tailwind block">2. عدد الجمل المطلوبة في الجولة:</label>
+                    <input type="number" class="form-input-tailwind w-full rounded-lg" id="num_words_input" name="num_words" value="10" min="5" max="30" required>
+                </div>
+            </div>
+            
+            <div class="mt-10">
+                <button type="submit" class="btn-submit-large-tailwind w-full" {% if not original_dictionaries %}disabled{% endif %}>
+                    3. اذهب! بدء التمرين الآن 🚀
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

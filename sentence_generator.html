@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}مولد الجمل{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* خطوط عربية ممتازة */
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    
+    body {
+        font-family: 'Cairo', sans-serif;
+        /* يتم تجاوز الخلفية والتنسيقات الأساسية من base.html */
+        text-align: right;
+    }
+    .container {
+        max-width: 800px;
+    }
+    .sentence-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .sentence-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .loader {
+        border-top-color: #3b82f6;
+        -webkit-animation: spinner 1s linear infinite;
+        animation: spinner 1s linear infinite;
+    }
+    @-webkit-keyframes spinner {
+        0% { -webkit-transform: rotate(0deg); }
+        100% { -webkit-transform: rotate(360deg); }
+    }
+    @keyframes spinner {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* تنسيقات إضافية لوضع الصفحة في المنتصف داخل main */
+    main {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-4 md:p-8 mt-12">
+    
+    <h1 class="text-4xl font-extrabold text-white mb-6 border-b-4 border-green-500 pb-2">
+        مولّد الجمل التوضيحية
+    </h1>
+    <p class="text-gray-400 mb-8">
+        أدخل أي كلمة أو موضوع (باللغة الإنجليزية) وسيقوم الذكاء الاصطناعي بتوليد 5 جمل توضيحية بناءً على مستوى اللغة الذي تختاره.
+    </p>
+
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
+        <form id="sentenceForm" class="space-y-4">
+            <div>
+                <label for="wordInput" class="block text-lg font-medium text-gray-300 mb-2">الكلمة/الموضوع:</label>
+                <input type="text" id="wordInput" name="word" required 
+                        placeholder="أدخل كلمة إنجليزية (مثال: 'Technology' أو 'Ephemeral')" 
+                        class="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-green-500 focus:border-green-500 text-left bg-gray-700 text-white" 
+                        dir="ltr">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="levelSelect" class="block text-lg font-medium text-gray-300 mb-2">مستوى اللغة (CEFR):</label>
+                    <select id="levelSelect" name="level" 
+                            class="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-green-500 focus:border-green-500 bg-gray-700 text-white">
+                        <option value="A1">A1 (مبتدئ)</option>
+                        <option value="A2">A2 (مبتدئ متقدم)</option>
+                        <option value="B1" selected>B1 (متوسط)</option>
+                        <option value="B2">B2 (متوسط متقدم)</option>
+                        <option value="C1">C1 (متقدم)</option>
+                        <option value="C2">C2 (متقدم جداً)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="countInput" class="block text-lg font-medium text-gray-300 mb-2">عدد الجمل:</label>
+                    <input type="number" id="countInput" name="count" min="1" max="10" value="5" required 
+                            class="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-green-500 focus:border-green-500 bg-gray-700 text-white text-left">
+                </div>
+            </div>
+
+            <button type="submit" id="generateButton" 
+                    class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-lg font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out">
+                <span id="buttonText">توليد الجمل</span>
+                <div id="loader" class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-6 w-6 ml-3 hidden"></div>
+            </button>
+        </form>
+    </div>
+
+    <div id="messageContainer" class="hidden p-4 rounded-lg mb-6 text-center text-white font-semibold"></div>
+
+    <div id="resultsContainer" class="space-y-4">
+        <h2 id="resultsHeader" class="text-3xl font-bold text-gray-300 hidden mb-4">
+            الجمل المولّدة لكلمة: <span id="targetWord" class="text-green-400"></span>
+        </h2>
+        <div id="sentencesList" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const form = document.getElementById('sentenceForm');
+    const wordInput = document.getElementById('wordInput');
+    const levelSelect = document.getElementById('levelSelect');
+    const countInput = document.getElementById('countInput');
+    const generateButton = document.getElementById('generateButton');
+    const buttonText = document.getElementById('buttonText');
+    const loader = document.getElementById('loader');
+    const messageContainer = document.getElementById('messageContainer');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const sentencesList = document.getElementById('sentencesList');
+    const resultsHeader = document.getElementById('resultsHeader');
+    const targetWordSpan = document.getElementById('targetWord');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // قراءة القيم المدخلة محليًا
+        const word = wordInput.value.trim();
+        const level = levelSelect.value;
+        const count = parseInt(countInput.value);
+
+        // إظهار اللودر وتعطيل الزر
+        generateButton.disabled = true;
+        buttonText.textContent = 'جاري التوليد...';
+        loader.classList.remove('hidden');
+        messageContainer.classList.add('hidden');
+        sentencesList.innerHTML = '';
+        resultsHeader.classList.add('hidden');
+
+        if (!word) {
+            showMessage('الرجاء إدخال كلمة إنجليزية أولاً.', 'error');
+            resetButton();
+            return;
+        }
+
+        try {
+            // 🛑 تم تصحيح المسار ليتطابق مع أدوات.py (كان يجب أن يكون tools/generate_sentence_api)
+            const response = await fetch('{{ url_for("tools.generate_sentence_api") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ word, level, count }),
+            });
+
+            const data = await response.json();
+            
+            if (data.success === true) {
+                targetWordSpan.textContent = word;
+                resultsHeader.classList.remove('hidden');
+                
+                data.sentences.forEach((sentence, index) => {
+                    const card = document.createElement('div');
+                    // تم تعديل تنسيقات البطاقة لتناسب الوضع الداكن
+                    card.className = 'sentence-card bg-gray-700 p-4 rounded-xl shadow-md border-r-4 border-green-500 hover:bg-gray-600';
+                    const safeSentence = sentence.replace(/'/g, "\\'").replace(/"/g, '\\"');
+                    
+                    card.innerHTML = `
+                        <p class="text-xl font-bold text-gray-300 mb-2">${index + 1}.</p>
+                        <p class="text-xl font-bold text-white mb-2 text-left" dir="ltr">${sentence}</p>
+                        <button onclick="copyToClipboard(this, '${safeSentence}')" 
+                                class="mt-2 text-sm text-green-400 hover:text-green-600 focus:outline-none transition duration-150">
+                            <i class="fas fa-copy"></i> نسخ 
+                        </button>
+                    `;
+                    sentencesList.appendChild(card);
+                });
+                
+                showMessage(`تم توليد ${data.sentences.length} جمل بنجاح للمستوى ${level}.`, 'success');
+            
+            } else {
+                showMessage(data.message || 'حدث خطأ غير معروف أثناء التوليد.', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Fetch error:', error);
+            showMessage('فشل الاتصال بالخادم. تأكد من أن خدمة Gemini API متاحة.', 'error');
+        } finally {
+            resetButton();
+        }
+    });
+
+    function showMessage(msg, type) {
+        messageContainer.textContent = msg;
+        messageContainer.classList.remove('hidden', 'bg-red-700', 'bg-green-700');
+        if (type === 'success') {
+            messageContainer.classList.add('bg-green-700');
+        } else {
+            messageContainer.classList.add('bg-red-700');
+        }
+    }
+
+    function resetButton() {
+        generateButton.disabled = false;
+        buttonText.textContent = 'توليد الجمل';
+        loader.classList.add('hidden');
+    }
+
+    // وظيفة النسخ (كما هي)
+    function copyToClipboard(button, text) {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999); 
+        
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {
+            console.error('Fallback copy failed', err);
+        }
+        
+        document.body.removeChild(tempInput);
+
+        if (success) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check"></i> تم النسخ!';
+            setTimeout(() => {
+                button.innerHTML = originalText;
+            }, 1500);
+        } else {
+            showMessage('فشل النسخ التلقائي. يرجى النسخ يدوياً.', 'error');
+        }
+    }
+    
+    // ملاحظة: بما أن base.html يتضمن Font Awesome، فلا حاجة لإعادة تضمينه هنا.
+</script>
+{% endblock %}

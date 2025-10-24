@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'main-hover-color': '#00a859',
+                        'tool-icon-color': '#00bcd4',
+                        'card-bg': '#2c2c2c',
+                        'link-color': '#f7f7f7',
+                        'bar-color': '#1a1a1a',
+                        'bg-color': '#000000',
+                        'danger-color': '#ff4d4d',
+                    }
+                }
+            }
+        }
+    </script>
+    {# تحميل Tailwind CSS #}
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    {# تحميل Font Awesome #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    {% block head %}
+    
+    <style>
+        /* ضمان التجاوب ومنع التمرير الأفقي غير المرغوب فيه */
+        html, body {
+            overflow-x: hidden !important;
+            width: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* ضمان التجاوب داخل المحتوى الرئيسي */
+        main *, main *:before, main *:after {
+            max-width: 100% !important;
+            overflow-x: hidden;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        /* معالجة الجداول */
+        table {
+            width: 100%;
+            display: block;
+            overflow-x: auto;
+            white-space: normal;
+        }
+
+        /* تعريف متغيرات CSS لسهولة التحكم في الألوان */
+        :root {
+            --bg-color: #000000;
+            --bar-color: #1a1a1a;
+            --text-color: #ffffff;
+            --link-color: #f7f7f7;
+            --main-hover-color: #00a859;
+            --tool-icon-color: #00bcd4;
+            --card-bg: #2c2c2c;
+            --card-hover-shadow: rgba(0, 168, 89, 0.5);
+            --danger-color: #ff4d4d;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            direction: rtl;
+        }
+        
+        /* ---------------- الشريط العلوي الرئيسي (Header) ---------------- */
+        header {
+            background-color: var(--bar-color);
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        .main-nav .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--main-hover-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--link-color);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 17px;
+            transition: color 0.3s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .nav-links a i {
+            margin-left: 8px;
+        }
+
+        .nav-links a:hover {
+            color: var(--main-hover-color);
+            transform: scale(1.05);
+        }
+
+        /* تنسيق رابط تسجيل الخروج */
+        .nav-links a.logout-link {
+            color: var(--danger-color);
+        }
+        .nav-links a.logout-link:hover {
+            color: #ff8c8c;
+        }
+
+        /* تنسيق رسائل Flash */
+        .flash-messages {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 10px;
+            padding: 0 20px;
+            overflow-x: hidden;
+        }
+
+        .flash-message {
+            background-color: #383838;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-right: 5px solid var(--main-hover-color);
+            font-weight: bold;
+            text-align: right;
+            word-wrap: break-word;
+        }
+
+        .flash-message.error, .flash-message.danger {
+            border-color: var(--danger-color);
+        }
+
+        /* ---------------- محتوى الصفحة ---------------- */
+        main {
+            flex-grow: 1;
+            padding: 60px 20px;
+            width: 100%; /* 💡 تم التعديل: ملء العرض */
+            max-width: none; /* 💡 تم التعديل: إزالة الحد الأقصى للعرض */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ---------------- التذييل (Footer) ---------------- */
+        footer {
+            background-color: var(--bar-color);
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.5);
+            margin-top: auto;
+            width: 100%;
+        }
+
+        /* ---------------- أكواد التصميم المتجاوب للهاتف (Mobile Responsive) ---------------- */
+
+        @media (max-width: 600px) {
+
+            main {
+                padding: 30px 10px;
+                width: 100%;
+            }
+
+            main p,
+            main li,
+            main h1,
+            main h2,
+            main h3,
+            main input,
+            main button {
+                font-size: 1.1em;
+            }
+
+            .main-nav {
+                padding: 10px 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .main-nav .logo {
+                font-size: 22px;
+                margin-bottom: 10px;
+                width: 100%;
+                text-align: center;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-evenly;
+                padding: 5px 0;
+            }
+
+            .nav-links a {
+                margin: 0 2px;
+                font-size: 15px;
+                padding: 5px 0;
+            }
+        }
+
+    </style>
+    {% endblock %}
+
+    {% block extra_styles %}
+    {% endblock %}
+
+</head>
+<body>
+    <header>
+        <nav class="main-nav">
+            <a href="{{ url_for('home') }}" class="logo">{{ app_name }}</a>
+            <div class="nav-links">
+                <a href="{{ url_for('exercises.exercises_list') }}"><i class="fas fa-dumbbell"></i> التمارين</a>
+
+                <a href="{{ url_for('tools.dictionary_hub') }}"><i class="fas fa-atlas"></i> القواميس</a>
+                <a href="{{ url_for('tools.reading_tool_page') }}"><i class="fas fa-file-alt"></i> القراءة</a>
+                <a href="{{ url_for('tools.translator_page') }}"><i class="fas fa-language"></i> المترجم</a>
+
+                <a href="{{ url_for('tools.sentence_generator_page') }}"><i class="fas fa-magic"></i> مولّد الجمل</a>
+
+                <a href="{{ url_for('help_page') }}"><i class="fas fa-question-circle"></i> مساعدة</a>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.logout') }}" class="logout-link">
+                        <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">
+                        <i class="fas fa-user-plus"></i> تسجيل الدخول / حساب
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2024 {{ app_name }}. جميع الحقوق محفوظة.</p>
+
+        {% if current_user.is_authenticated and current_user.id == 1 %}
+            <a href="{{ url_for('manage.index') }}" class="text-xs text-gray-500 hover:text-green-500 mr-2">
+                لوحة الإدارة (Admin)
+            </a>
+        {% endif %}
+    </footer>
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

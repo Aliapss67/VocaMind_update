@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - الاختبار الجاري ({{ progress }}){% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* 🛑 الألوان والتنسيقات المخصصة للاختبار 🛑 */
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859; 
+        --button-hover: #00796b;
+        --option-bg: #3a3a3a;
+        --option-hover: #505050;
+        --success-color: #4CAF50; /* لإظهار الإشعار الصحيح */
+        --fail-color: #ff4d4d; /* لإظهار الإشعار الخاطئ */
+    }
+
+    /* ---------------- تصميم حالات البطاقات الرئيسية ---------------- */
+
+    .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .card-section {
+        background-color: var(--activity-bg);
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        max-width: 100%;
+        text-align: right;
+    }
+    
+    .card-section h1 {
+        color: var(--button-bg);
+        margin-top: 0;
+        border-bottom: 2px solid #3a3a3a;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 24px;
+        text-align: center;
+    }
+    
+    /* ---------------- حالة السؤال ---------------- */
+    
+    #english_word {
+        font-size: 48px;
+        font-weight: bold;
+        color: #fff;
+        margin: 20px auto 30px;
+        padding: 15px;
+        border-bottom: 2px solid var(--button-bg);
+        word-wrap: break-word;
+        max-width: 100%;
+        text-align: center;
+    }
+    
+    .options-form {
+        text-align: center;
+    }
+    
+    .option-button {
+        width: 100%;
+        padding: 15px;
+        margin-bottom: 10px;
+        background-color: var(--option-bg);
+        color: #fff;
+        border: 1px solid #444;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+        text-align: right;
+        transition: background-color 0.2s, border-color 0.2s;
+        word-wrap: break-word;
+    }
+    .option-button:hover {
+        background-color: var(--option-hover);
+        border-color: var(--button-bg);
+    }
+    
+    /* 🆕 تنسيق رسالة الإشعار الفورية (Flash Message) */
+    .flash-message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: bold;
+        color: #fff;
+        font-size: 18px;
+    }
+    .flash-message.success {
+        background-color: var(--success-color);
+    }
+    .flash-message.error {
+        background-color: var(--fail-color);
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="quiz-container">
+
+    <div class="card-section">
+        
+        {# 🆕 عرض رسائل Flash هنا #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="question-header" style="text-align: center; color: #bbb;">
+            السؤال <span id="question_number">{{ progress.split(' / ')[0] }}</span> من <span id="total_questions">{{ progress.split(' / ')[1] }}</span>
+        </div>
+
+        <div id="english_word">{{ question.english_word }}</div>
+        
+        <p style="color: #bbb; margin-bottom: 25px; text-align: center;">اختر الترجمة العربية الصحيحة:</p>
+
+        <form method="POST" action="{{ url_for('exercises.take_quiz') }}" class="options-form">
+            {% for option in question.options %}
+                <button type="submit" name="user_answer" value="{{ option }}" class="option-button">
+                    {{ option }}
+                </button>
+            {% endfor %}
+        </form>
+    </div>
+
+</div>
+{% endblock %}

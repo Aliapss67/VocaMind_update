@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - نتائج تمرين المطابقة{% endblock %}
+
+{% block extra_styles %}
+<style>
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859;
+        --button-hover: #00796b;
+        --success-color: #4CAF50;
+        --fail-color: #ff4d4d;
+        --secondary-button-bg: #5a6268;
+    }
+
+    .results-container {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 30px;
+        background-color: var(--activity-bg);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        text-align: center;
+    }
+
+    h1 {
+        color: var(--button-bg);
+        margin-bottom: 25px;
+        border-bottom: 2px solid #3a3a3a;
+        padding-bottom: 10px;
+        font-size: 24px;
+    }
+
+    .score-summary {
+        font-size: 20px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .score-count {
+        font-size: 60px;
+        font-weight: bold;
+        color: var(--success-color);
+        margin-bottom: 10px;
+    }
+    
+    .fail-count {
+        color: var(--fail-color);
+    }
+
+    .review-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        text-align: right;
+    }
+    .review-table th, .review-table td {
+        padding: 12px;
+        border-bottom: 1px solid #444;
+        font-size: 15px;
+    }
+    .review-table th {
+        background-color: #3a3a3a;
+        color: #fff;
+        text-align: right;
+    }
+
+    .action-buttons {
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .action-buttons button,
+    .action-buttons a.main-action {
+        background-color: var(--button-bg);
+        color: #fff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        font-size: 18px;
+        text-decoration: none;
+        display: block;
+        width: 90%;
+        max-width: 300px;
+    }
+
+    .action-buttons a.secondary-action {
+        background-color: var(--secondary-button-bg);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        font-size: 16px;
+        text-decoration: none;
+        display: block;
+        width: 90%;
+        max-width: 300px;
+    }
+    .action-buttons button:hover,
+    .action-buttons a.main-action:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-2px);
+    }
+    
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <h1>نتائج تمرين المطابقة</h1>
+    
+    <p style="color: #aaa;">القاموس الحالي: **{{ dictionary_name }}**</p>
+
+    <div class="score-summary">
+        <p class="score-count">{{ correct_count }} / 6</p>
+        لقد طابقت **{{ correct_count }}** كلمة بشكل صحيح.
+        <span class="fail-count">({{ total_count - correct_count }} كلمة خاطئة/مفقودة).</span>
+    </div>
+
+    {% if incorrect_results %}
+        <h2 style="color: var(--fail-color); font-size: 1.2rem; margin-top: 25px;">الكلمات الخاطئة/التي لم تُطابق:</h2>
+        <table class="review-table">
+            <thead>
+                <tr>
+                    <th>الكلمة الإنجليزية</th>
+                    <th>الترجمة الصحيحة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in incorrect_results %}
+                <tr>
+                    <td>{{ item.english_word }}</td>
+                    <td>{{ item.correct_translation }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <div class="action-buttons">
+        {% if is_finished %}
+            {# 🟢 تم الانتهاء من كل الكلمات بنجاح #}
+            <a href="{{ url_for('exercises.matching_start') }}" class="main-action">
+                <i class="fas fa-trophy"></i> تهانينا! ابدأ اختباراً جديداً
+            </a>
+        {% else %}
+            {# 🟡 لا يزال هناك كلمات لم يتم إتقانها #}
+            <form action="{{ url_for('exercises.continue_matching') }}" method="POST" style="width: 100%; max-width: 300px;">
+                <button type="submit" class="main-action">
+                    <i class="fas fa-redo-alt"></i> مراجعة الكلمات المتبقية ({{ next_round_count }} كلمة)
+                </button>
+            </form>
+        {% endif %}
+        
+        <a href="{{ url_for('exercises.exercises_list') }}" class="secondary-action">
+            <i class="fas fa-list"></i> العودة لقائمة التمارين
+        </a>
+    </div>
+
+</div>
+{% endblock %}

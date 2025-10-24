@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - اختيار اختبار المفردات{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* 🛑 الألوان والتنسيقات المخصصة للاختبار 🛑 */
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859; 
+        --button-hover: #00796b;
+    }
+
+    /* ---------------- تصميم حالات البطاقات الرئيسية ---------------- */
+
+    .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .card-section {
+        background-color: var(--activity-bg);
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        margin-bottom: 30px;
+        max-width: 100%;
+        text-align: right;
+    }
+    
+    .card-section h1 {
+        color: var(--button-bg);
+        margin-top: 0;
+        border-bottom: 2px solid #3a3a3a;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 24px;
+        text-align: center;
+    }
+
+    /* ---------------- حالة اختيار القاموس ---------------- */
+    
+    .dictionary-list .dict-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+    }
+    .dictionary-list .dict-item:hover {
+        background-color: #1a1a1a;
+    }
+
+    .dict-item span {
+        font-size: 16px;
+        font-weight: bold;
+        flex-grow: 1; /* للسماح للزر بأخذ مساحة أقل */
+    }
+
+    .dict-item button {
+        background-color: var(--button-bg);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        margin-right: 15px; /* مسافة عن النص */
+    }
+    
+    .dict-item button:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-1px);
+    }
+    
+    /* تنسيق القواميس الأصلية */
+    .dict-item.original {
+        border: 1px solid #00bcd4;
+    }
+    
+    /* تنسيق قواميس المستخدم */
+    .dict-item.user {
+        border: 1px solid #ffc107;
+    }
+    
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="quiz-container">
+
+    <div id="selection-state" class="card-section">
+        <h1><i class="fas fa-atlas"></i> اختر القاموس لبدء اختبار المفردات</h1>
+        
+        <form method="POST" action="{{ url_for('exercises.vocabulary_test') }}" id="quiz-form">
+            <input type="hidden" name="num_words" value="10">
+            <input type="hidden" id="level_input" name="level" value="">
+            <input type="hidden" id="from_user_dict_input" name="from_user_dict" value="off">
+            <input type="hidden" id="dictionary_name_input" name="dictionary_name" value="">
+        </form>
+
+        {% if original_dictionaries %}
+        <h2 style="font-size: 20px; color: #00bcd4; margin-top: 0; text-align: right;"><i class="fas fa-certificate"></i> القواميس الأصلية</h2>
+        <div class="dictionary-list">
+            {% for dict in original_dictionaries %}
+                <div class="dict-item original">
+                    <span>{{ dict.name }} ({{ dict.word_count }} كلمات)</span>
+                    <button type="button" onclick="selectQuiz('{{ dict.level }}', false, '{{ dict.name }}')">ابدأ الاختبار</button>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if user_dictionaries %}
+        <h2 style="font-size: 20px; color: #ffc107; margin-top: 30px; text-align: right;"><i class="fas fa-user"></i> قواميسك المرفوعة</h2>
+        <div class="dictionary-list">
+            {% for dict in user_dictionaries %}
+                <div class="dict-item user">
+                    <span>{{ dict.name }} ({{ dict.word_count }} كلمات)</span>
+                    <button type="button" onclick="selectQuiz('', true, '{{ dict.name }}')">ابدأ الاختبار</button>
+                </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #aaa; margin-top: 20px;">لا يوجد لديك قواميس مرفوعة حالياً.</p>
+        {% endif %}
+        
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function selectQuiz(level, isUserDict, dictName) {
+        // يتم إرسال مستوى (level) فقط للقواميس الأصلية
+        document.getElementById('level_input').value = level; 
+        
+        // يتم إرسال اسم القاموس (dictionary_name) لجميع القواميس.
+        // في حال القواميس الأصلية، يكون هو اسم المستوى (مثال: 'A1').
+        document.getElementById('dictionary_name_input').value = dictName;
+        
+        // تحديد ما إذا كان قاموس مستخدم أو لا.
+        document.getElementById('from_user_dict_input').value = isUserDict ? 'on' : 'off';
+        
+        // إرسال الاستمارة إلى مسار Flask /vocabulary_test
+        document.getElementById('quiz-form').submit();
+    }
+</script>
+{% endblock %}

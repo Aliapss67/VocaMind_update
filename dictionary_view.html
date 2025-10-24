@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}تصفح: {{ dictionary.name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-4xl">
+    <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-3">
+        <h1 class="text-3xl font-bold text-green-500">
+            <i class="fas fa-atlas ml-2"></i> {{ dictionary.name }}
+        </h1>
+        <p class="text-gray-400 text-sm">
+            إجمالي الكلمات: <span class="font-bold text-white">{{ pagination.total }}</span>
+        </p>
+    </div>
+
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700">
+        
+        <div class="grid grid-cols-2 text-sm font-semibold text-gray-400 border-b border-gray-600 pb-2 mb-4">
+            <div class="text-right">الكلمة ({{ dictionary.source_lang_name }})</div>
+            <div class="text-right">الترجمة ({{ dictionary.target_lang_name }})</div>
+        </div>
+
+        {% for word in words %}
+        <div class="grid grid-cols-2 py-3 border-b border-gray-700 last:border-b-0 hover:bg-gray-700 transition duration-150 rounded-md px-2">
+            <div class="text-lg font-medium text-white text-right break-words pr-2">
+                {{ word.term }}
+            </div>
+            <div class="text-lg text-gray-300 text-right break-words pr-2">
+                {{ word.translation }}
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not words %}
+        <p class="text-center text-gray-500 py-8">لا توجد كلمات في هذا القاموس حاليًا.</p>
+        {% endif %}
+
+    </div>
+    
+    {% if pagination.pages > 1 %}
+    <div class="flex justify-center mt-8 space-x-2">
+        
+        <a href="{{ url_for('tools.dictionary_view', dictionary_id=dictionary.id, page=pagination.prev_num) }}"
+           class="py-2 px-4 rounded-lg text-white transition duration-150 
+                  {% if pagination.has_prev %} bg-gray-700 hover:bg-gray-600 {% else %} bg-gray-900 text-gray-600 cursor-not-allowed {% endif %}">
+            <i class="fas fa-chevron-right"></i> السابق
+        </a>
+
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <a href="{{ url_for('tools.dictionary_view', dictionary_id=dictionary.id, page=p) }}"
+                   class="py-2 px-4 rounded-lg font-bold transition duration-150 
+                          {% if p == pagination.page %} bg-green-500 text-black shadow-lg {% else %} bg-gray-700 text-white hover:bg-gray-600 {% endif %}">
+                    {{ p }}
+                </a>
+            {% else %}
+                <span class="py-2 px-4 text-gray-500">...</span>
+            {% endif %}
+        {% endfor %}
+
+        <a href="{{ url_for('tools.dictionary_view', dictionary_id=dictionary.id, page=pagination.next_num) }}"
+           class="py-2 px-4 rounded-lg text-white transition duration-150 
+                  {% if pagination.has_next %} bg-gray-700 hover:bg-gray-600 {% else %} bg-gray-900 text-gray-600 cursor-not-allowed {% endif %}">
+            التالي <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-8">
+        <a href="{{ url_for('tools.browse_dictionaries') }}" class="text-cyan-500 hover:text-cyan-400 transition duration-150">
+            <i class="fas fa-arrow-right ml-1"></i> العودة إلى تصفح القواميس
+        </a>
+    </div>
+
+</div>
+{% endblock %}

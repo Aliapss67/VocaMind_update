@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}إملاء الكلمة | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-md">
+    <div class="text-center mb-8">
+        <p class="text-lg text-gray-400 mb-2">السؤال رقم <span class="font-bold text-yellow-500">{{ progress }}</span></p>
+        
+        {# عرض شريط التقدم بناءً على سلسلة التقدم (يجب أن يتم تعديلها في الجافاسكريبت لاحقاً إذا أردت شريط تقدم دقيق) #}
+        {# حالياً نعتمد على النص فقط #}
+        <div class="w-full bg-gray-700 rounded-full h-2.5 mb-6">
+            {# شريط تقدم وهمي، يمكن استبداله لاحقاً #}
+            <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 50%"></div>
+        </div>
+        
+        <h1 class="text-4xl font-extrabold text-white mb-6 p-4 bg-[var(--card-bg)] rounded-xl shadow-2xl border-b-4 border-yellow-500">
+            {{ question.arabic_translation }}
+        </h1>
+        <p class="text-xl text-[var(--main-hover-color)]">اكتب الكلمة الإنجليزية المقابلة:</p>
+    </div>
+
+    {# تم تعديل مسار الإرسال إلى نقطة النهاية الصحيحة 'exercises.take_spelling' #}
+    <form method="POST" action="{{ url_for('exercises.take_spelling') }}" class="space-y-4">
+        
+        {# تمرير word_id فقط للتحقق #}
+        <input type="hidden" name="word_id" value="{{ question.word_id }}">
+        
+        <input type="text" name="user_answer" class="w-full p-4 text-2xl text-white text-center bg-[var(--input-bg)] border-2 border-gray-600 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 shadow-inner" placeholder="اكتب هنا..." required autofocus autocomplete="off">
+
+        <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-4 rounded-xl transition duration-300 shadow-lg">
+            إرسال الإجابة (Enter)
+        </button>
+    </form>
+    
+    <p class="text-center text-sm text-gray-500 mt-4">اضغط Enter لإرسال الإجابة.</p>
+</div>
+{% endblock %}

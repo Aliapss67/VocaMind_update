@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ترتيب الكلمات - {{ app_name }}</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; text-align: right; }
+        .container { max-width: 800px; margin: 30px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #5c67f2; text-align: center; margin-bottom: 20px; }
+        .progress-bar { text-align: center; margin-bottom: 20px; font-size: 1.1em; color: #5c67f2; font-weight: bold; }
+        
+        .drop-area, .word-container { 
+            display: flex; flex-wrap: wrap; gap: 10px; min-height: 50px; 
+            padding: 15px; border-radius: 8px; margin-top: 15px; 
+            transition: all 0.3s;
+        }
+        
+        .word-container { 
+            border: 2px solid #5c67f2; background-color: #eef; 
+            min-height: 80px;
+        }
+        
+        .drop-area { 
+            border: 2px dashed #ff6347; background-color: #fee; 
+            min-height: 80px;
+        }
+        
+        .word-token {
+            padding: 8px 15px;
+            background-color: #5c67f2;
+            color: white;
+            border-radius: 20px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+        .word-token:hover { opacity: 0.85; }
+        
+        /* الكلمات في منطقة الإسقاط */
+        .drop-area .word-token { cursor: pointer; background-color: #ff6347; }
+        
+        /* الرسائل */
+        .message-box { padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; font-weight: bold; }
+        .correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* الأزرار */
+        .actions { text-align: center; margin-top: 30px; }
+        .actions button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: background-color 0.3s ease;
+        }
+        #submit-btn { background-color: #28a745; color: white; }
+        #submit-btn:hover { background-color: #218838; }
+        
+        /* حالة الإجابة الخاطئة */
+        #retry-options { 
+            margin-top: 20px; 
+            padding-top: 20px; 
+            border-top: 1px solid #eee; 
+            display: none; 
+            justify-content: center; 
+            gap: 15px;
+        }
+        #retry-options button { background-color: #007bff; color: white; }
+        #retry-options button:hover { background-color: #0056b3; }
+        #next-btn { background-color: #6c757d; color: white; display: none; }
+
+        /* عرض الجملة الصحيحة */
+        #correct-sentence-display { margin-top: 15px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 5px; font-style: italic; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>نشاط ترتيب الكلمات</h2>
+        <div class="progress-bar">
+            السؤال {{ question_number }} من {{ total_questions }}
+        </div>
+
+        <h3>رتّب الكلمات هنا:</h3>
+        <div id="drop-area" class="drop-area">
+            {% if show_correct %}
+                {% for word in shuffled_words %}
+                    <span class="word-token" data-word="{{ word }}">{{ word }}</span>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        {% if show_correct %}
+            <div id="original-sentence-note" class="correct-sentence-display" style="display:block;">
+                الجملة الأصلية: **{{ original_sentence }}**
+            </div>
+        {% endif %}
+
+        <h3>الكلمات المتاحة:</h3>
+        <div id="word-container" class="word-container">
+            {% if not show_correct %}
+                {% for word in shuffled_words %}
+                    <span class="word-token" data-word="{{ word }}">{{ word }}</span>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div id="message-area">
+            {% if show_correct %}
+                <div class="message-box incorrect">
+                    هذا هو الترتيب الصحيح للجملة: "{{ original_sentence }}"
+                </div>
+            {% endif %}
+        </div>
+        
+        <div id="correct-sentence-display"></div>
+
+        <div class="actions">
+            <button id="submit-btn" onclick="submitAnswer()" {% if show_correct %}style="display:none;"{% endif %}>تحقق</button>
+            <button id="next-btn" onclick="loadNextQuestion()" style="display:{% if show_correct %}block{% else %}none{% endif %};">التالي</button>
+            
+            <div id="retry-options">
+                <button onclick="handleRetry('random')">إعادة ترتيب عشوائي</button>
+                <button onclick="handleRetry('show_correct')">عرض الحل الصحيح</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById('drop-area');
+        const wordContainer = document.getElementById('word-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const messageArea = document.getElementById('message-area');
+        const retryOptions = document.getElementById('retry-options');
+        const correctSentenceDisplay = document.getElementById('correct-sentence-display');
+
+        let isDragging = false;
+        let draggedElement = null;
+
+        function setupDragDrop() {
+            document.querySelectorAll('.word-token').forEach(token => {
+                // إعداد خاصية السحب
+                token.draggable = true;
+                
+                // بدء السحب
+                token.addEventListener('dragstart', (e) => {
+                    isDragging = true;
+                    draggedElement = token;
+                    e.dataTransfer.setData('text/plain', token.dataset.word); 
+                    setTimeout(() => token.style.opacity = '0.5', 0);
+                });
+
+                // إنهاء السحب
+                token.addEventListener('dragend', () => {
+                    isDragging = false;
+                    if (draggedElement) draggedElement.style.opacity = '1';
+                    draggedElement = null;
+                });
+                
+                // النقر لإعادة الكلمة إلى البداية (منطقة الإسقاط -> منطقة الكلمات المتاحة)
+                token.addEventListener('click', () => {
+                    // فقط إذا كان النقر على كلمة في منطقة الإسقاط
+                    if (token.parentElement.id === 'drop-area' && !isDragging) {
+                        wordContainer.appendChild(token);
+                        token.style.backgroundColor = '#5c67f2'; // إعادة اللون
+                    }
+                });
+            });
+
+            // منطقة الإسقاط: تسمح بالإسقاط، وتستقبل الكلمات من منطقة المتاحة
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault(); 
+            });
+
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                // التأكد من أن الكلمة المسحوبة قادمة من منطقة الكلمات المتاحة
+                if (draggedElement && draggedElement.parentElement.id === 'word-container') {
+                    dropArea.appendChild(draggedElement);
+                    draggedElement.style.backgroundColor = '#ff6347'; // تغيير اللون
+                }
+            });
+
+            // منطقة الكلمات المتاحة: تسمح بالإسقاط، وتستقبل الكلمات من منطقة الإسقاط
+            wordContainer.addEventListener('dragover', (e) => {
+                e.preventDefault(); 
+            });
+
+            wordContainer.addEventListener('drop', (e) => {
+                e.preventDefault();
+                // التأكد من أن الكلمة المسحوبة قادمة من منطقة الإسقاط
+                if (draggedElement && draggedElement.parentElement.id === 'drop-area') {
+                    wordContainer.appendChild(draggedElement);
+                    draggedElement.style.backgroundColor = '#5c67f2'; // إعادة اللون
+                }
+            });
+        }
+        
+        // إرسال الإجابة إلى الخادم
+        function submitAnswer() {
+            const userOrder = [];
+            dropArea.querySelectorAll('.word-token').forEach(token => {
+                userOrder.push(token.dataset.word);
+            });
+
+            if (userOrder.length === 0) {
+                alert('الرجاء ترتيب الكلمات أولاً.');
+                return;
+            }
+            
+            submitBtn.disabled = true; // منع الإرسال المتعدد
+
+            fetch('{{ url_for("word_sorting_submit") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ user_order: userOrder })
+            })
+            .then(response => response.json())
+            .then(data => {
+                messageArea.innerHTML = ''; 
+                submitBtn.disabled = false; 
+
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message-box ' + (data.is_correct ? 'correct' : 'incorrect');
+                msgDiv.textContent = data.message;
+                messageArea.appendChild(msgDiv);
+                
+                if (data.is_correct) {
+                    // إجابة صحيحة: تجهيز زر التالي والانتقال
+                    submitBtn.style.display = 'none';
+                    nextBtn.style.display = 'block';
+                    retryOptions.style.display = 'none';
+                    correctSentenceDisplay.style.display = 'none';
+
+                    // انتظار قصير قبل الانتقال التلقائي
+                    setTimeout(() => {
+                         loadNextQuestion(data.next_question_url);
+                    }, 1500); 
+
+                } else {
+                    // إجابة خاطئة: عرض خيارات الإعادة
+                    submitBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    retryOptions.style.display = 'flex';
+                    
+                    correctSentenceDisplay.className = 'correct-sentence-display incorrect';
+                    correctSentenceDisplay.innerHTML = 'الجملة الصحيحة: **' + data.original_sentence + '**';
+                    correctSentenceDisplay.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                submitBtn.disabled = false;
+                alert('حدث خطأ في الاتصال بالخادم. الرجاء المحاولة مرة أخرى.');
+            });
+        }
+        
+        // معالجة خيار الإعادة بعد الإجابة الخاطئة
+        function handleRetry(option) {
+            
+            fetch('{{ url_for("word_sorting_retry") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ option: option })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // الانتقال لنفس السؤال، لكن الخادم سيعرضه حسب الخيار (إعادة ترتيب عشوائي أو عرض الحل)
+                    loadNextQuestion('{{ url_for("word_sorting_question") }}'); 
+                }
+            })
+            .catch(error => {
+                console.error('Retry Error:', error);
+                alert('حدث خطأ في إعداد إعادة المحاولة.');
+            });
+        }
+        
+        // وظيفة الانتقال إلى السؤال التالي أو صفحة النتائج
+        function loadNextQuestion(url) {
+             window.location.href = url || '{{ url_for("word_sorting_question") }}';
+        }
+
+        // تشغيل وظيفة الإعداد عند تحميل الصفحة
+        window.onload = setupDragDrop;
+    </script>
+</body>
+</html>

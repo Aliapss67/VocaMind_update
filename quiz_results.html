@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - نتائج الاختبار{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* 🛑 الألوان والتنسيقات المخصصة للاختبار 🛑 */
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859; 
+        --button-hover: #00796b;
+        --success-color: #4CAF50;
+        --fail-color: #ff4d4d; 
+        --warning-color: #ffc107;
+        --secondary-button-bg: #5a6268; /* لون رمادي لزر العودة */
+    }
+
+    /* ---------------- تصميم حالات البطاقات الرئيسية ---------------- */
+
+    .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .card-section {
+        background-color: var(--activity-bg);
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        max-width: 100%;
+        text-align: right;
+    }
+    
+    .card-section h1 {
+        color: var(--button-bg);
+        margin-top: 0;
+        border-bottom: 2px solid #3a3a3a;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 24px;
+        text-align: center;
+    }
+    
+    /* ---------------- حالة النتائج ---------------- */
+    
+    .result-section {
+        margin-bottom: 30px;
+        border-bottom: 1px dashed #444;
+        padding-bottom: 20px;
+    }
+    .score-display {
+        font-size: 72px;
+        font-weight: bold;
+        color: {% if score >= 80 %} var(--success-color) {% elif score >= 50 %} var(--warning-color) {% else %} var(--fail-color) {% endif %};
+        margin-bottom: 10px;
+    }
+    .score-info {
+        font-size: 20px;
+        color: #ccc;
+        margin-bottom: 15px;
+    }
+
+    /* ---------------- مراجعة الأخطاء ---------------- */
+
+    .review-header {
+        text-align: center;
+        margin: 20px 0;
+        color: var(--fail-color);
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .review-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        text-align: right;
+    }
+    .review-table th, .review-table td {
+        padding: 12px;
+        border-bottom: 1px solid #444;
+        font-size: 15px;
+    }
+    .review-table th {
+        background-color: #3a3a3a;
+        color: #fff;
+        text-align: right;
+    }
+    .review-table td.correct {
+        color: var(--success-color);
+        font-weight: bold;
+    }
+    .review-table td.incorrect {
+        color: var(--fail-color);
+        font-weight: bold;
+    }
+
+    /* ---------------- الأزرار ---------------- */
+    
+    .action-buttons {
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+    }
+
+    /* تنسيق زر المتابعة الرئيسي */
+    .action-buttons button,
+    .action-buttons a.main-action {
+        background-color: var(--button-bg);
+        color: #fff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        font-size: 18px;
+        text-decoration: none;
+        display: block;
+        width: 90%;
+        max-width: 300px;
+    }
+    
+    .action-buttons button:hover,
+    .action-buttons a.main-action:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-2px);
+    }
+    
+    /* تنسيق زر العودة/بدء جديد ثانوي */
+    .action-buttons a.secondary-action {
+        background-color: var(--secondary-button-bg);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        font-size: 16px;
+        text-decoration: none;
+        display: block;
+        width: 90%;
+        max-width: 300px;
+    }
+    .action-buttons a.secondary-action:hover {
+        background-color: #495057;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="quiz-container">
+
+    <div class="card-section">
+        <h1>نتائج جولة المفردات</h1>
+        
+        <p style="color: #aaa;">القاموس الحالي: **{{ dictionary_name }}**</p>
+
+        <div class="result-section">
+            <p class="score-display">{{ score|round(1) }}%</p>
+            <p class="score-info">
+                لقد أجبت على **{{ correct }}** سؤال بشكل صحيح من أصل **{{ total }}** أسئلة في هذه الجولة.
+            </p>
+        </div>
+        
+        {% if results %}
+        <h2 class="review-header">الكلمات التي أخطأت فيها (ستظهر لك مجدداً للمراجعة):</h2>
+
+        <table class="review-table">
+            <thead>
+                <tr>
+                    <th>الكلمة الإنجليزية</th>
+                    <th>إجابتك</th>
+                    <th>الترجمة الصحيحة</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {# نعرض الأخطاء فقط التي تم تمريرها من البايثون #}
+                {% for result in results %}
+                <tr>
+                    <td>{{ result.question.english_word }}</td>
+                    <td class="incorrect">
+                        {{ result.user_answer if result.user_answer else 'لم تجب' }}
+                    </td>
+                    <td>{{ result.question.correct_answer }}</td>
+                    <td class="incorrect">
+                        خاطئة
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <div class="action-buttons">
+            {% if is_finished %}
+                {# 🟢 تم الانتهاء من كل الكلمات بنجاح #}
+                <a href="{{ url_for('exercises.vocabulary_test') }}" class="main-action">
+                    <i class="fas fa-trophy"></i> تهانينا! ابدأ اختباراً جديداً
+                </a>
+            {% else %}
+                {# 🟡 لا يزال هناك كلمات لم يتم إتقانها #}
+                <form action="{{ url_for('exercises.continue_quiz') }}" method="POST" style="width: 100%; max-width: 300px;">
+                    <button type="submit" class="main-action">
+                        <i class="fas fa-redo-alt"></i> مراجعة الكلمات المتبقية ({{ next_round_count }} كلمة)
+                    </button>
+                </form>
+            {% endif %}
+            
+            <a href="{{ url_for('exercises.exercises_list') }}" class="secondary-action">
+                <i class="fas fa-list"></i> العودة لقائمة التمارين
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

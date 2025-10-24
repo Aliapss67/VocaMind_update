@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}إعداد مراجعة الأخطاء{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <!-- Load Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="max-w-xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl border-t-8 border-pink-600 dark:border-pink-500">
+
+        <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white text-center mb-2 flex items-center justify-center">
+            <i class="fas fa-repeat text-pink-600 dark:text-pink-500 mr-3 text-3xl"></i>
+            مراجعة الكلمات الخاطئة
+        </h1>
+        <p class="text-center text-gray-600 dark:text-gray-400 mb-8">
+            قم بضبط خياراتك للتركيز على الكلمات التي تحتاج إلى تدريب إضافي.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4">
+                {% for category, message in messages %}
+                    <div class="p-3 text-sm rounded-lg {% if category == 'error' %}bg-red-100 text-red-700{% elif category == 'warning' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %} dark:bg-opacity-20 dark:text-white" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Check if user is logged in (although login_required is on the route, context is good) -->
+        {% if not g.current_user.is_authenticated %}
+            <div class="bg-red-100 border-r-4 border-red-500 text-red-700 p-4 rounded-lg mb-6 dark:bg-red-900 dark:bg-opacity-30 dark:text-red-300" role="alert">
+                <p class="font-bold">غير مُسجّل دخول</p>
+                <p>الرجاء تسجيل الدخول أو إنشاء حساب لعرض ومراجعة أخطائك المحفوظة.</p>
+            </div>
+        {% else %}
+        
+            <!-- Form for Review Settings -->
+            <!-- 🚨 ملاحظة: نفترض وجود مسار POST اسمه 'exercises.start_mistake_review' في exercises.py لتنفيذ العملية -->
+            <form method="POST" action="{{ url_for('exercises.start_mistake_review') }}" class="space-y-6">
+
+                <!-- حقل عدد الكلمات -->
+                <div>
+                    <label for="num_words" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-200">
+                        عدد الكلمات للمراجعة:
+                    </label>
+                    <input type="number" id="num_words" name="num_words" value="10" min="1" max="50" required
+                           class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-pink-500 focus:border-pink-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-pink-500 dark:focus:border-pink-500">
+                    <p class="text-xs text-gray-500 mt-1 dark:text-gray-400">
+                        اختر كم كلمة من أخطائك ترغب في مراجعتها في هذه الجلسة.
+                    </p>
+                </div>
+
+                <!-- اختيار مستوى الصعوبة (افتراضيًا جميع المستويات) -->
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-200">
+                        تصنيف الأخطاء (اختياري):
+                    </label>
+                    <div class="flex flex-wrap gap-3">
+                        <!-- يمكن إضافة خيارات لتصفية الأخطاء حسب مستوى الصعوبة GlobalWord.level لاحقًا -->
+                        <span class="px-3 py-1 bg-gray-200 text-gray-700 text-xs font-medium rounded-full dark:bg-gray-700 dark:text-gray-300">
+                            جميع المستويات
+                        </span>
+                        <!-- مثال على فكرة تصفية متقدمة: يمكن إضافة حقل لتحديد الكلمات التي أخطأ فيها المستخدم أكثر من X مرة -->
+                    </div>
+                </div>
+
+                <!-- اختيار القواميس المخصصة (إذا كانت متوفرة) -->
+                <div>
+                    <label for="dictionary_selection" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-200">
+                        تصفية حسب القاموس المخصص:
+                    </label>
+                    {% if user_dictionaries %}
+                        <div class="space-y-2 max-h-40 overflow-y-auto p-2 border border-gray-300 rounded-lg dark:border-gray-600 bg-gray-50 dark:bg-gray-700" id="dictionary_selection">
+                            {% for dictionary in user_dictionaries %}
+                                <div class="flex items-center">
+                                    <input id="dict_{{ dictionary.id }}" type="checkbox" name="dictionary_ids" value="{{ dictionary.id }}"
+                                           class="w-4 h-4 text-pink-600 bg-gray-100 border-gray-300 rounded focus:ring-pink-500 dark:focus:ring-pink-600 dark:ring-offset-gray-800 dark:bg-gray-600 dark:border-gray-500">
+                                    <label for="dict_{{ dictionary.id }}" class="mr-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                                        {{ dictionary.name }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                            <p class="text-xs text-gray-500 mt-2 dark:text-gray-400">
+                                اترك الكل فارغاً لمراجعة الأخطاء من جميع مصادر كلماتك.
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="p-3 bg-indigo-100 text-indigo-700 rounded-lg dark:bg-indigo-900 dark:bg-opacity-30 dark:text-indigo-300">
+                            <p class="text-sm">لا تملك قواميس مخصصة نشطة. سيتم مراجعة أخطاء الكلمات العامة.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- زر البدء -->
+                <button type="submit" 
+                        class="w-full text-white bg-pink-600 hover:bg-pink-700 focus:ring-4 focus:outline-none focus:ring-pink-300 font-bold rounded-lg text-lg px-5 py-2.5 text-center transition duration-200 dark:bg-pink-500 dark:hover:bg-pink-600 dark:focus:ring-pink-800">
+                    ابدأ المراجعة <i class="fas fa-arrow-left mr-2"></i>
+                </button>
+
+            </form>
+        {% endif %}
+
+        <!-- رابط العودة -->
+        <div class="mt-8 text-center">
+            <a href="{{ url_for('exercises.exercises_list') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 text-sm font-medium flex items-center justify-center">
+                <i class="fas fa-arrow-right ml-1"></i> العودة إلى قائمة الأنشطة
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

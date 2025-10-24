@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - المترجم السياقي{% endblock %}
+
+{% block head %}
+    {{ super() }} 
+    
+    {# 💡 تم نقل super() إلى هنا لضمان تحميل أنماط base.html قبل الأنماط المحلية #}
+    
+    <style>
+        /* ---------------- أنماط الحاوية الرئيسية للمترجم ---------------- */
+        .translator-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: var(--card-bg); /* يستخدم متغير اللون من base.html */
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            text-align: right;
+        }
+
+        .translator-container h1 {
+            color: var(--main-hover-color); /* يستخدم متغير اللون من base.html */
+            border-bottom: 2px solid var(--tool-icon-color); /* يستخدم متغير اللون من base.html */
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #ddd;
+            margin-bottom: 8px;
+            margin-top: 15px;
+        }
+
+        /* ---------------- أنماط حقول الإدخال والاختيار ---------------- */
+        textarea, .language-select select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #555;
+            background-color: #333;
+            color: #fff;
+            resize: vertical;
+            min-height: 150px;
+            font-size: 1.1em;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus, .language-select select:focus {
+            border-color: var(--main-hover-color);
+            outline: none;
+        }
+
+        .language-select {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            gap: 20px;
+        }
+        
+        .language-select div {
+            flex-grow: 1;
+        }
+
+        /* ---------------- أنماط زر الترجمة ---------------- */
+        button {
+            background-color: var(--tool-icon-color); /* يستخدم متغير اللون من base.html */
+            color: var(--bg-color); /* يستخدم متغير اللون من base.html */
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0099aa;
+            transform: translateY(-2px);
+        }
+
+        /* ---------------- أنماط النتيجة والتحميل ---------------- */
+        #translationResult {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #2c2c2c;
+            border-right: 5px solid var(--main-hover-color);
+            min-height: 100px;
+            color: #fff;
+            font-size: 1.1em;
+            line-height: 1.8;
+            word-wrap: break-word;
+            text-align: right;
+        }
+
+        .loading-icon {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        /* ---------------- أنماط الاتجاه (RTL/LTR) ---------------- */
+        #originalText {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="translator-container">
+    <h1><i class="fas fa-language"></i> المترجم السياقي</h1>
+    
+    <p style="color: #ccc; margin-top: -10px;">ترجم أي نص (إنجليزي أو عربي) إلى اللغة الأخرى. يمكنك أيضاً طلب ترجمة سياقية أو شرح.</p>
+
+    <form id="translatorForm">
+        <label for="originalText">النص الأصلي:</label>
+        <textarea id="originalText" placeholder="أدخل النص هنا..." dir="auto"></textarea>
+        
+        <div class="language-select">
+            <div>
+                <label for="sourceLang">اللغة المصدر:</label>
+                <select id="sourceLang">
+                    <option value="auto">اكتشاف تلقائي</option>
+                    <option value="en" selected>الإنجليزية</option>
+                    <option value="ar">العربية</option>
+                </select>
+            </div>
+            <div>
+                <label for="targetLang">اللغة الهدف:</label>
+                <select id="targetLang">
+                    <option value="ar" selected>العربية</option>
+                    <option value="en">الإنجليزية</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" id="translateBtn"><i class="fas fa-paper-plane"></i> ترجم</button>
+    </form>
+    
+    <div class="loading-icon" id="loading">
+        <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--tool-icon-color);"></i>
+        
+        {# ❌ تم حذف النص التكميلي لجعله أكثر تناسباً مع التنسيق. #}
+    </div>
+
+    <label>النتيجة:</label>
+    <div id="translationResult" dir="auto">
+        ستظهر الترجمة هنا...
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        const originalTextarea = document.getElementById('originalText');
+        const sourceLangSelect = document.getElementById('sourceLang');
+        const translatorForm = document.getElementById('translatorForm');
+        const targetLangSelect = document.getElementById('targetLang');
+        const resultDiv = document.getElementById('translationResult');
+        const loadingDiv = document.getElementById('loading');
+        const translateBtn = document.getElementById('translateBtn');
+
+        // تهيئة اتجاه النص الأصلي عند التحميل (افتراضياً الإنجليزية)
+        if (sourceLangSelect.value === 'ar') {
+            originalTextarea.dir = 'rtl';
+            originalTextarea.style.textAlign = 'right';
+        } else {
+            originalTextarea.dir = 'ltr';
+            originalTextarea.style.textAlign = 'left';
+        }
+
+        // تبديل اتجاه النص الأصلي بناءً على التحديد
+        sourceLangSelect.addEventListener('change', function() {
+            if (this.value === 'ar') {
+                originalTextarea.dir = 'rtl';
+                originalTextarea.style.textAlign = 'right';
+            } else {
+                originalTextarea.dir = 'ltr';
+                originalTextarea.style.textAlign = 'left';
+            }
+        });
+
+        translatorForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const originalText = originalTextarea.value.trim();
+            const sourceLang = sourceLangSelect.value;
+            const targetLang = targetLangSelect.value;
+
+            if (!originalText) {
+                resultDiv.textContent = "الرجاء إدخال نص للترجمة.";
+                return;
+            }
+            
+            // عرض أيقونة التحميل وتعطيل الزر
+            resultDiv.innerHTML = "<i class=\"fas fa-search\"></i> جاري البحث عن الترجمة...";
+            loadingDiv.style.display = 'block';
+            translateBtn.disabled = true;
+            translateBtn.innerHTML = '<i class="fas fa-sync fa-spin"></i> جاري الترجمة...';
+
+            fetch('{{ url_for('tools.translate_api') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: originalText,
+                    source: sourceLang,
+                    target: targetLang
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    resultDiv.innerHTML = data.translation;
+                    // تعيين اتجاه النص الناتج بناءً على اللغة الهدف
+                    if (targetLang === 'ar') {
+                        resultDiv.dir = 'rtl';
+                        resultDiv.style.textAlign = 'right';
+                    } else {
+                        resultDiv.dir = 'ltr';
+                        resultDiv.style.textAlign = 'left';
+                    }
+                } else {
+                    resultDiv.textContent = `خطأ في الترجمة: ${data.message}`;
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                resultDiv.textContent = `حدث خطأ غير متوقع: تأكد من أن الخادم يعمل بشكل صحيح. (${error.message})`;
+            })
+            .finally(() => {
+                loadingDiv.style.display = 'none';
+                translateBtn.disabled = false;
+                translateBtn.innerHTML = '<i class="fas fa-paper-plane"></i> ترجم';
+            });
+        });
+    });
+</script>
+
+{% endblock %}

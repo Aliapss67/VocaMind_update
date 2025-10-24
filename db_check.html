@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Database Check</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            direction: rtl;
+            text-align: right;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            border-right: 5px solid #00bcd4;
+        }
+        h1 {
+            color: #00bcd4;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+        p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        strong {
+            color: #ffc107;
+            font-size: 20px;
+        }
+        .success {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .list {
+            background: #2c2c2c;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ فحص حالة قاعدة البيانات</h1>
+        
+        <p><strong>حالة التعبئة (Seeding):</strong></p>
+        {% if word_count > 0 %}
+            <p class="success">✅ نجاح التعبئة!</p>
+        {% else %}
+            <p style="color: #f44336; font-weight: bold;">❌ فشل التعبئة. عدد الكلمات صفر.</p>
+        {% endif %}
+        
+        <p>إجمالي عدد الكلمات في الجدول: <strong>{{ word_count }} كلمة</strong></p>
+        <p>عدد سجلات المراجعة (ReviewData): <strong>{{ review_count }} سجل</strong></p>
+        
+        <p><strong>المستويات الفريدة المستخرجة:</strong></p>
+        <div class="list">
+            {% if levels %}
+                {{ levels | join(', ') }} 
+            {% else %}
+                <span style="color: #f44336;">لا توجد مستويات مستخرجة.</span>
+            {% endif %}
+        </div>
+        
+        <p style="margin-top: 30px;"><a href="{{ url_for('activities_list') }}" style="color: #00bcd4;">العودة إلى الأنشطة</a></p>
+    </div>
+</body>
+</html>

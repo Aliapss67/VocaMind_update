@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}نتائج تمرين الإملاء{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-3xl">
+    <div class="text-center mb-8">
+        {% if is_finished %}
+            <h1 class="text-4xl font-extrabold text-green-400 mb-2">🏆 تهانينا! اكتمل التمرين!</h1>
+            <p class="text-xl text-[var(--main-hover-color)]">لقد أتقنت جميع الكلمات في هذا القاموس.</p>
+        {% else %}
+            <h1 class="text-4xl font-extrabold text-white mb-2">🎉 إنجاز الجولة!</h1>
+            <p class="text-xl text-[var(--main-hover-color)]">
+                أكملت هذه الجولة بنجاح. ما زال هناك <span class="font-bold text-yellow-500">{{ next_round_count }}</span> كلمة للمراجعة/الإكمال.
+            </p>
+        {% endif %}
+
+        <div class="mt-8 grid grid-cols-2 gap-4">
+            <div class="p-6 bg-green-900/50 rounded-xl border-b-4 border-green-500 shadow-xl">
+                {# تم استبدال correct_count بـ correct #}
+                <p class="text-5xl font-extrabold text-green-400">{{ correct }}</p>
+                <p class="text-lg text-white mt-2">إجابة صحيحة</p>
+            </div>
+            <div class="p-6 bg-red-900/50 rounded-xl border-b-4 border-red-500 shadow-xl">
+                {# تم استبدال incorrect_count بـ (total - correct) #}
+                <p class="text-5xl font-extrabold text-red-400">{{ total - correct }}</p>
+                <p class="text-lg text-white mt-2">إجابة خاطئة</p>
+            </div>
+        </div>
+    </div>
+
+    {# تم استبدال incorrect_words بـ results #}
+    {% if results %}
+    <div class="bg-[var(--card-bg)] p-6 rounded-xl shadow-lg mt-8">
+        <h2 class="text-2xl font-bold text-red-400 mb-4 flex items-center">
+            <i class="fas fa-triangle-exclamation mr-2"></i> كلمات تحتاج مراجعة (في هذه الجولة):
+        </h2>
+        <ul class="space-y-3">
+            {# تم تحديث المتغيرات داخل الحلقة التكرارية #}
+            {% for result in results %}
+            <li class="bg-gray-800 p-3 rounded-lg flex justify-between items-center shadow-inner">
+                <div class="flex flex-col text-right">
+                    {# الإجابة الصحيحة هي correct_answer في سؤال الجلسة #}
+                    <span class="text-sm text-gray-400">الصحيح:</span>
+                    <span class="font-bold text-white ltr-text">{{ result.question.correct_answer | capitalize }}</span>
+                </div>
+                <div class="flex flex-col text-left">
+                    <span class="text-sm text-gray-400">إجابتك:</span>
+                    <span class="text-red-300 ltr-text">{{ result.user_answer }}</span>
+                </div>
+                {# المعنى العربي #}
+                <span class="text-gray-400">({{ result.question.arabic_translation }})</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-col sm:flex-row gap-4 mt-8">
+        {# استخدام is_finished لتحديد ما إذا كان زر المتابعة سيظهر #}
+        {% if not is_finished %}
+        {# تم تصحيح مسار الـ FORM إلى 'exercises.continue_spelling' وحذف الحقول غير المستخدمة #}
+        <form method="POST" action="{{ url_for('exercises.continue_spelling') }}" class="w-full sm:w-1/2">
+            <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-xl transition duration-300 shadow-md">
+                متابعة التمرين (مراجعة {{ next_round_count }} كلمة)
+            </button>
+        </form>
+        {% endif %}
+
+        <a href="{{ url_for('exercises.exercises_list') }}" class="w-full {% if not is_finished %}sm:w-1/2{% endif %}">
+            <button class="w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 rounded-xl transition duration-300 shadow-md">
+                العودة لقائمة التمارين
+            </button>
+        </a>
+    </div>
+</div>
+{% endblock %}

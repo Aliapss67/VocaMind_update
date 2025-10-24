@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ app_name }} - الملف الشخصي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* إضافة الـ CSS من home.html هنا أو استخدام قالب أساسي */
+        :root {
+            --bg-color: #000000;
+            --bar-color: #1a1a1a;
+            --text-color: #ffffff;
+            --main-hover-color: #00a859;
+            --card-bg: #2c2c2c;
+            --tool-icon-color: #00bcd4;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            direction: rtl; 
+        }
+        .main-container {
+            flex-grow: 1;
+            padding: 60px 20px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+        .profile-card {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 50px;
+        }
+        .profile-icon {
+            font-size: 5em;
+            color: var(--main-hover-color);
+            margin-bottom: 20px;
+        }
+        .profile-card h1 {
+            font-size: 36px;
+            color: var(--tool-icon-color);
+            margin-bottom: 10px;
+        }
+        .profile-card p {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .profile-card span {
+            font-weight: bold;
+            color: var(--main-hover-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="profile-card">
+            <i class="fas fa-user-circle profile-icon"></i>
+            <h1>الملف الشخصي</h1>
+            <p>اسم المستخدم: <span>{{ current_user.username }}</span></p>
+            <p>البريد الإلكتروني: <span>{{ current_user.email }}</span></p>
+            <p>عدد المفردات في القاموس: <span>{{ current_user.words.count() }}</span> كلمة</p>
+            <p>كلمات تحتاج للمراجعة (قائمة شخصية): <span>{{ current_user.personal_list.count() }}</span> كلمة</p>
+        </div>
+    </div>
+</body>
+</html>

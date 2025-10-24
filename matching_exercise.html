@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - تمرين المطابقة{% endblock %}
+
+{% block extra_styles %}
+<style>
+    :root {
+        --activity-bg: #2c2c2c;
+        --button-bg: #00a859; 
+        --button-hover: #00796b;
+        --word-bg: #3a3a3a;
+        --word-hover: #505050;
+        --selected-word: #00796b;
+        --match-correct: #4CAF50;
+        --match-incorrect: #ff4d4d;
+    }
+
+    .matching-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: var(--activity-bg);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+        color: var(--button-bg);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .word-lists {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .english-list, .arabic-list {
+        flex: 1;
+        background-color: #252525;
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .english-list h2, .arabic-list h2 {
+        color: #ddd;
+        text-align: center;
+        border-bottom: 1px solid #444;
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-size: 1.3rem;
+    }
+
+    .word-item {
+        padding: 12px;
+        margin: 8px 0;
+        background-color: var(--word-bg);
+        color: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s, border 0.2s;
+        border: 2px solid transparent;
+        text-align: center;
+        font-size: 1.1rem;
+    }
+
+    .word-item:hover:not(.matched):not(.selected) {
+        background-color: var(--word-hover);
+    }
+
+    .word-item.selected {
+        border-color: var(--selected-word);
+        background-color: var(--word-hover);
+    }
+    
+    .word-item.matched {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .check-btn {
+        width: 100%;
+        padding: 15px;
+        background-color: var(--button-bg);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .check-btn:hover:not(:disabled) {
+        background-color: var(--button-hover);
+    }
+    
+    .check-btn:disabled {
+        background-color: #555;
+        cursor: not-allowed;
+    }
+    
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="matching-container">
+    <h1>توصيل الكلمات بالترجمة الصحيحة</h1>
+
+    <div class="word-lists">
+        <div class="english-list">
+            <h2>الكلمات الإنجليزية</h2>
+            {% for word in english_words %}
+                <div class="word-item" 
+                     data-id="{{ word.id }}" 
+                     data-type="english"
+                     id="english-{{ word.id }}">
+                    {{ word.text }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="arabic-list">
+            <h2>الترجمات العربية</h2>
+            {% for word in arabic_words %}
+                <div class="word-item" 
+                     data-id="{{ word.id }}" 
+                     data-match-id="{{ word.match_id }}" 
+                     data-type="arabic"
+                     id="arabic-{{ word.id }}">
+                    {{ word.text }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <button id="checkMatchesBtn" class="check-btn" disabled>
+        تحقق من المطابقات (6/6)
+    </button>
+</div>
+
+<script>
+    let selectedEnglish = null;
+    let selectedArabic = null;
+    let matches = {}; // {english_id: arabic_id}
+    const totalWords = {{ english_words|length }};
+    const checkBtn = document.getElementById('checkMatchesBtn');
+
+    document.querySelectorAll('.word-item').forEach(item => {
+        item.addEventListener('click', function() {
+            if (this.classList.contains('matched')) return;
+
+            const type = this.getAttribute('data-type');
+            const id = this.getAttribute('data-id');
+
+            if (type === 'english') {
+                if (selectedEnglish) {
+                    selectedEnglish.classList.remove('selected');
+                }
+                selectedEnglish = this;
+                this.classList.add('selected');
+
+            } else if (type === 'arabic') {
+                if (selectedArabic) {
+                    selectedArabic.classList.remove('selected');
+                }
+                selectedArabic = this;
+                this.classList.add('selected');
+            }
+
+            // محاولة إنشاء مطابقة
+            if (selectedEnglish && selectedArabic) {
+                // إزالة أي مطابقة سابقة لكلا الكلمتين
+                const prevArabicId = matches[selectedEnglish.getAttribute('data-id')];
+                const prevEnglishId = Object.keys(matches).find(key => matches[key] === selectedArabic.getAttribute('data-id'));
+                
+                if (prevArabicId) {
+                    delete matches[selectedEnglish.getAttribute('data-id')];
+                    document.getElementById(`arabic-${prevArabicId}`).classList.remove('matched');
+                }
+                if (prevEnglishId) {
+                    delete matches[prevEnglishId];
+                    document.getElementById(`english-${prevEnglishId}`).classList.remove('matched');
+                }
+                
+                // إضافة المطابقة الجديدة
+                matches[selectedEnglish.getAttribute('data-id')] = selectedArabic.getAttribute('data-id');
+
+                // تحديث واجهة المستخدم
+                selectedEnglish.classList.add('matched');
+                selectedArabic.classList.add('matched');
+                
+                // إزالة التحديد
+                selectedEnglish.classList.remove('selected');
+                selectedArabic.classList.remove('selected');
+                selectedEnglish = null;
+                selectedArabic = null;
+                
+                updateButtonState();
+            }
+        });
+    });
+
+    function updateButtonState() {
+        const currentMatches = Object.keys(matches).length;
+        checkBtn.textContent = `تحقق من المطابقات (${currentMatches}/${totalWords})`;
+        checkBtn.disabled = currentMatches !== totalWords;
+    }
+    
+    // عند الضغط على زر التحقق
+    checkBtn.addEventListener('click', function() {
+        if (checkBtn.disabled) return;
+        
+        // تجهيز البيانات للإرسال
+        const matchesArray = [];
+        for (const englishId in matches) {
+            matchesArray.push({
+                english_id: englishId,
+                arabic_id: matches[englishId]
+            });
+        }
+        
+        // إرسال البيانات إلى مسار التحقق في Flask
+        fetch('{{ url_for('exercises.matching_check') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ matches: matchesArray })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // يتم إعادة التوجيه إلى صفحة النتائج
+                window.location.href = '{{ url_for('exercises.matching_results') }}';
+            } else {
+                alert(data.message || 'حدث خطأ أثناء التحقق.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ في الاتصال بالخادم.');
+        });
+    });
+    
+</script>
+{% endblock %}

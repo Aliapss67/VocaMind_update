@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي ترتيب الجمل - {{ app_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* أنماط السحب والإفلات */
+        .word-token {
+            cursor: grab;
+            background-color: #f8f9fa; /* لون فاتح للخلفية */
+            border: 1px solid #ced4da;
+            color: #212529; /* لون النص */
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        .word-token:active {
+            cursor: grabbing;
+        }
+        
+        /* حاويات الجمل */
+        #shuffled-container, #target-container {
+            min-height: 80px;
+            border: 2px dashed #007bff; /* حدود زرقاء متقطعة */
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #e9f7ff; /* خلفية فاتحة للحاوية */
+        }
+        
+        #target-container {
+            border-color: #28a745; /* حدود خضراء لحاوية الإجابة */
+            background-color: #e6ffed;
+        }
+
+        .correct {
+            border-color: #28a745 !important;
+            background-color: #d4edda !important;
+            color: #155724 !important;
+        }
+        
+        .incorrect {
+            border-color: #dc3545 !important;
+            background-color: #f8d7da !important;
+            color: #721c24 !important;
+        }
+        
+        /* أنماط رسائل النتيجة */
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-4 text-center text-primary">تحدي ترتيب الجمل</h1>
+            
+            <div id="level-selection" class="card p-4 shadow-sm mb-4">
+                <h5 class="card-title text-center">اختر المستوى</h5>
+                <div class="d-flex flex-wrap justify-content-center">
+                    {% for level in available_levels %}
+                    <button class="btn btn-outline-primary m-2" onclick="startJumbleGame('{{ level }}')">{{ level }}</button>
+                    {% endfor %}
+                </div>
+                <p id="loading-message" class="text-center text-info mt-3" style="display:none;">جارٍ تحميل الجملة...</p>
+            </div>
+            
+            <div id="game-area" style="display: none;">
+                <div class="card p-4 shadow">
+                    <h5 class="card-title text-center text-secondary mb-3">المستوى: <span id="current-level"></span></h5>
+                    
+                    <div class="alert alert-info text-center" role="alert">
+                        قم بسحب وإفلات الكلمات بالترتيب الصحيح.
+                    </div>
+                    
+                    <p class="mb-1 text-success font-weight-bold">الجملة الصحيحة:</p>
+                    <div id="target-container" class="d-flex flex-wrap">
+                        </div>
+                    
+                    <p class="mb-1 mt-4 text-primary font-weight-bold">الكلمات المبعثرة:</p>
+                    <div id="shuffled-container" class="d-flex flex-wrap">
+                        </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button id="check-btn" class="btn btn-success btn-lg" onclick="checkSentence()">تحقق من الإجابة</button>
+                        <button id="next-btn" class="btn btn-primary btn-lg" style="display:none;" onclick="startJumbleGame(document.getElementById('current-level').innerText)">الجملة التالية</button>
+                    </div>
+
+                    <div id="feedback-message" class="feedback text-center" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const shuffledContainer = document.getElementById('shuffled-container');
+    const targetContainer = document.getElementById('target-container');
+    const gameArea = document.getElementById('game-area');
+    const levelSelection = document.getElementById('level-selection');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const loadingMessage = document.getElementById('loading-message');
+
+    let correctOrder = [];
+
+    // دالة بدء اللعبة (جلب الجملة)
+    function startJumbleGame(level) {
+        document.getElementById('current-level').innerText = level;
+        
+        // إظهار رسالة التحميل
+        loadingMessage.style.display = 'block';
+        levelSelection.querySelector('.d-flex').style.display = 'none'; // إخفاء الأزرار مؤقتاً
+
+        // تنظيف الحاويات والرسائل
+        shuffledContainer.innerHTML = '';
+        targetContainer.innerHTML = '';
+        feedbackMessage.style.display = 'none';
+        nextBtn.style.display = 'none';
+        checkBtn.style.display = 'block';
+        
+        fetch('/api/get_jumble_sentence', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ level: level })
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingMessage.style.display = 'none';
+            levelSelection.querySelector('.d-flex').style.display = 'flex'; 
+
+            if (data.success) {
+                correctOrder = data.correct_order;
+                createWordTokens(data.shuffled_words, shuffledContainer);
+                
+                // إعداد حاوية الإجابة الفارغة
+                targetContainer.innerHTML = 'اسحب الكلمات هنا...';
+                targetContainer.classList.remove('correct', 'incorrect');
+
+                // إظهار منطقة اللعبة وإخفاء اختيار المستوى
+                levelSelection.style.display = 'none';
+                gameArea.style.display = 'block';
+                
+            } else {
+                alert('فشل في جلب الجملة: ' + data.message);
+                levelSelection.style.display = 'block';
+                gameArea.style.display = 'none';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء الاتصال بالخادم.');
+            loadingMessage.style.display = 'none';
+            levelSelection.querySelector('.d-flex').style.display = 'flex'; 
+        });
+    }
+
+    // دالة إنشاء رموز الكلمات (Tokens)
+    function createWordTokens(words, container) {
+        container.innerHTML = '';
+        container.classList.remove('correct', 'incorrect');
+        
+        words.forEach(word => {
+            const token = document.createElement('span');
+            token.className = 'word-token badge bg-light text-dark shadow-sm';
+            token.innerText = word;
+            token.draggable = true;
+            token.id = 'word-' + Math.random().toString(36).substring(2, 9); // مُعرف فريد
+            
+            token.addEventListener('dragstart', dragStart);
+            container.appendChild(token);
+        });
+    }
+
+    // وظائف السحب والإفلات (Drag and Drop)
+    function dragStart(e) {
+        e.dataTransfer.setData('text/plain', e.target.id);
+        setTimeout(() => {
+            e.target.classList.add('d-none'); // إخفاء الرمز الأصلي
+        }, 0);
+    }
+
+    function dragOver(e) {
+        e.preventDefault(); // السماح بالإفلات
+    }
+
+    function drop(e) {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text');
+        const draggableElement = document.getElementById(id);
+
+        if (draggableElement) {
+            
+            // عند الإفلات في حاوية الهدف
+            if (e.currentTarget.id === 'target-container') {
+                e.currentTarget.appendChild(draggableElement);
+                
+                // إزالة رسالة "اسحب الكلمات هنا..."
+                if (e.currentTarget.innerText === 'اسحب الكلمات هنا...') {
+                    e.currentTarget.innerHTML = '';
+                }
+
+            } 
+            // عند الإفلات في حاوية الكلمات المبعثرة أو بين الكلمات المرتبة
+            else if (e.currentTarget.classList.contains('word-token')) {
+                // الإفلات قبل الرمز الحالي
+                e.currentTarget.parentNode.insertBefore(draggableElement, e.currentTarget);
+                
+            } else if (e.currentTarget.id === 'shuffled-container') {
+                e.currentTarget.appendChild(draggableElement);
+            }
+            
+            draggableElement.classList.remove('d-none'); // إظهار الرمز
+        }
+    }
+    
+    // دالة للتحقق من الجملة
+    function checkSentence() {
+        // إزالة الفراغات والكلمات المكررة عند الحصول على النص من العناصر
+        const submittedTokens = Array.from(targetContainer.querySelectorAll('.word-token'));
+        const submittedSentence = submittedTokens.map(token => token.innerText).join(' ');
+        
+        const correctSentence = correctOrder.join(' ');
+        
+        let isCorrect = (submittedSentence.toLowerCase().trim() === correctSentence.toLowerCase().trim());
+        
+        feedbackMessage.style.display = 'block';
+        checkBtn.style.display = 'none';
+        nextBtn.style.display = 'block';
+        
+        if (isCorrect) {
+            feedbackMessage.className = 'feedback alert alert-success';
+            feedbackMessage.innerHTML = '🎉 **إجابة صحيحة!** أحسنت، الجملة مرتبة بشكل مثالي.';
+            targetContainer.classList.add('correct');
+            targetContainer.classList.remove('incorrect');
+            
+            // جعل الكلمات غير قابلة للسحب بعد الإجابة
+            submittedTokens.forEach(token => {
+                token.draggable = false;
+                token.classList.add('correct');
+            });
+            
+        } else {
+            feedbackMessage.className = 'feedback alert alert-danger';
+            feedbackMessage.innerHTML = `
+                ❌ **إجابة خاطئة!** <br>
+                **ترتيبك:** ${submittedSentence}<br>
+                **الترتيب الصحيح:** ${correctSentence}
+            `;
+            targetContainer.classList.add('incorrect');
+            targetContainer.classList.remove('correct');
+            
+            // جعل الكلمات غير قابلة للسحب بعد الإجابة
+            submittedTokens.forEach(token => {
+                token.draggable = false;
+            });
+        }
+    }
+
+    // إعداد مستمعات الإفلات
+    document.addEventListener('DOMContentLoaded', () => {
+        // الإفلات على الحاويات
+        shuffledContainer.addEventListener('dragover', dragOver);
+        shuffledContainer.addEventListener('drop', drop);
+        targetContainer.addEventListener('dragover', dragOver);
+        targetContainer.addEventListener('drop', drop);
+        
+        // الإفلات بين الرموز الموجودة في حاوية الهدف
+        targetContainer.addEventListener('dragover', dragOver, false);
+        targetContainer.addEventListener('drop', (e) => {
+            // التعامل مع الإفلات بين الرموز في حاوية الهدف
+            if (e.target.classList.contains('word-token')) {
+                drop(e);
+            } else {
+                drop(e); // الإفلات في المساحة الفارغة للحاوية
+            }
+        });
+
+        // جعل الكلمات قابلة للإفلات عليها لترتيبها بينها
+        targetContainer.addEventListener('dragover', dragOver);
+        targetContainer.addEventListener('drop', drop);
+    });
+
+    // تحميل أول جملة عند تشغيل التطبيق (اختياري، يفضل إبقائها على انتظار اختيار المستوى)
+    // startJumbleGame('A1'); 
+    
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
