@@ -1,0 +1,501 @@
+ID,Sentence
+1,I am happy.
+2,You are tall.
+3,He is a doctor.
+4,She is my sister.
+5,It is a big dog.
+6,We are students.
+7,They are friendly.
+8,The book is new.
+9,The cars are fast.
+10,My name is Tom.
+11,Her hair is black.
+12,His shirt is blue.
+13,This is an apple.
+14,That is a chair.
+15,We are in the park.
+16,The weather is cold.
+17,I am ready.
+18,You are late.
+19,He is American.
+20,She is 10 years old.
+21,It is a good idea.
+22,We are neighbors.
+23,They are at home.
+24,The food is delicious.
+25,My phone is broken.
+26,Your bag is heavy.
+27,The sky is clear.
+28,I am a brother.
+29,You are a good friend.
+30,He is a young man.
+31,She is very kind.
+32,It is an old movie.
+33,We are strong.
+34,They are busy now.
+35,The store is closed.
+36,The flowers are beautiful.
+37,I am from Egypt.
+38,You are smart.
+39,He is a teacher.
+40,She is a talented artist.
+41,It is a long story.
+42,We are tired.
+43,They are quiet.
+44,The music is loud.
+45,The glasses are clean.
+46,I am not sad.
+47,You are not wrong.
+48,He is not here.
+49,She is not ready.
+50,It is not difficult.
+51,We are not weak.
+52,They are not hungry.
+53,The answer is correct.
+54,My keys are lost.
+55,This city is exciting.
+56,That house is big.
+57,I am a quick learner.
+58,You are a helpful person.
+59,He is a fantastic cook.
+60,She is a careful driver.
+61,It is an amazing view.
+62,We are cousins.
+63,They are famous actors.
+64,The coffee is hot.
+65,The ice cream is cold.
+66,I am honest.
+67,You are patient.
+68,He is a soldier.
+69,She is a nurse.
+70,It is a small country.
+71,We are family.
+72,They are successful.
+73,The price is high.
+74,The shoes are comfortable.
+75,I am optimistic.
+76,You are lucky.
+77,He is a kind boss.
+78,She is a loyal customer.
+79,It is a common mistake.
+80,We are in a hurry.
+81,They are welcome.
+82,The color is red.
+83,The number is five.
+84,I am in love.
+85,You are welcome.
+86,He is busy.
+87,She is popular.
+88,It is possible.
+89,We are together.
+90,They are professional.
+91,The chair is brown.
+92,The pencil is sharp.
+93,I am thirsty.
+94,You are safe.
+95,He is a hero.
+96,She is a writer.
+97,It is a mystery.
+98,We are excited.
+99,They are nice.
+100,The result is positive.
+101,Am I clear?
+102,Are you home?
+103,Is he your brother?
+104,Is she a teacher?
+105,Is it a good idea?
+106,Are we late?
+107,Are they ready?
+108,Is the cat hungry?
+109,Are the lights on?
+110,Am I allowed?
+111,Are you sure?
+112,Is he sad?
+113,Is she kind?
+114,Is it a secret?
+115,Are we close?
+116,Are they honest?
+117,Is the water cold?
+118,Are the flowers pink?
+119,Am I next?
+120,Are you busy?
+121,Is he a pilot?
+122,Is she an actress?
+123,Is it difficult?
+124,Are we finished?
+125,Are they sleeping?
+126,Is the test easy?
+127,Are the doors locked?
+128,Am I right?
+129,Are you feeling better?
+130,Is he a good singer?
+131,Is she a new employee?
+132,Is it your car?
+133,Are we going fast?
+134,Are they still here?
+135,Is the window open?
+136,Are the children quiet?
+137,Am I supposed to wait?
+138,Are you married?
+139,Is he a reliable person?
+140,Is she a popular student?
+141,Is it a sunny day?
+142,Are we moving soon?
+143,Are they happy with it?
+144,Is the noise loud?
+145,Are the apples sweet?
+146,Am I in trouble?
+147,Are you having fun?
+148,Is he a funny guy?
+149,Is she a skilled worker?
+150,Is it a dangerous place?
+151,Are we allowed here?
+152,Are they excited about the trip?
+153,Is the room clean?
+154,Are the shoes too small?
+155,Am I bothering you?
+156,Are you hungry?
+157,Is he a tall man?
+158,Is she a careful planner?
+159,Is it a small problem?
+160,Are we alone?
+161,Are they waiting outside?
+162,Is the food spicy?
+163,Are the lights bright?
+164,Am I a bad person? (Negative Example)
+165,Are you a fan of this team?
+166,Is he a doctor or a nurse?
+167,Is she a manager?
+168,Is it a boring book?
+169,Are we supposed to leave?
+170,Are they always late?
+171,Is the film interesting?
+172,Are the prices low?
+173,Am I talking too much?
+174,Are you ready to order?
+175,Is he the person in charge?
+176,Is she a friendly neighbor?
+177,Is it time to go?
+178,Are we done yet?
+179,Are they comfortable?
+180,Is the road safe?
+181,Are the documents important?
+182,Am I free now?
+183,Are you a beginner?
+184,Is he a professional?
+185,Is she a good example?
+186,Is it true?
+187,Are we supposed to meet?
+188,Are they listening?
+189,Is the color yellow?
+190,Are the keys here?
+191,Am I wrong about this?
+192,Are you a morning person?
+193,Is he a helpful colleague?
+194,Is she a responsible person?
+195,Is it a necessary change?
+196,Are we friends?
+197,Are they going to be angry?
+198,Is the picture clear?
+199,Are the chairs soft?
+200,Is this your first time?
+201,I eat breakfast every day.
+202,You study English.
+203,He works in an office.
+204,She drinks water.
+205,It runs very fast.
+206,We live here.
+207,They speak Arabic.
+208,I like pizza.
+209,You have a sister.
+210,He goes to school.
+211,She watches TV.
+212,It needs food.
+213,We walk to work.
+214,They play soccer.
+215,I read a book.
+216,You help your mother.
+217,He cleans the house.
+218,She buys new shoes.
+219,It smells good.
+220,We travel every year.
+221,They visit their grandparents.
+222,I want a new phone.
+223,You enjoy the music.
+224,He opens the window.
+225,She closes the door.
+226,It stops working.
+227,We learn new things.
+228,They start early.
+229,I finish my homework.
+230,You call your friend.
+231,He cooks dinner.
+232,She drives a red car.
+233,It costs five dollars.
+234,We sing a song.
+235,They dance well.
+236,I hear a noise.
+237,You see a bird.
+238,He thinks about it.
+239,She knows the answer.
+240,It shows the time.
+241,We use a computer.
+242,They wear uniforms.
+243,I believe you.
+244,You agree with me.
+245,He forgets his keys.
+246,She remembers everything.
+247,It moves slowly.
+248,We feel great.
+249,They come home late.
+250,I don't smoke.
+251,You don't know him.
+252,He doesn't like salad.
+253,She doesn't have a job.
+254,It doesn't hurt.
+255,We don't understand.
+256,They don't want help.
+257,I need help.
+258,You teach well.
+259,He catches the ball.
+260,She tries hard.
+261,It sleeps all day.
+262,We talk a lot.
+263,They look tired.
+264,I give a gift.
+265,You take the bus.
+266,He sells fruit.
+267,She meets friends.
+268,It stays warm.
+269,We laugh happily.
+270,They cry loudly.
+271,I say hello.
+272,You ask a question.
+273,He answers quickly.
+274,She finds a solution.
+275,It changes fast.
+276,We promise to help.
+277,They keep their word.
+278,I hope you are well.
+279,You wait patiently.
+280,He brings coffee.
+281,She carries a bag.
+282,It breaks easily.
+283,We fix the problem.
+284,They miss the train.
+285,I send an email.
+286,You receive a letter.
+287,He cuts the paper.
+288,She draws a picture.
+289,It grows very fast.
+290,We spend money.
+291,They save time.
+292,I enjoy swimming.
+293,You prefer tea.
+294,He opens the box.
+295,She closes her eyes.
+296,It looks scary.
+297,We finish the race.
+298,They win the game.
+299,I leave early.
+300,You arrive late.
+301,He gives me advice.
+302,She tells a story.
+303,It sounds interesting.
+304,We choose this color.
+305,They share their food.
+306,I dream every night.
+307,You wake up early.
+308,He washes his hands.
+309,She brushes her teeth.
+310,It feels soft.
+311,We try to be quiet.
+312,They move fast.
+313,I start work at nine.
+314,You stop smoking.
+315,He waits for the bus.
+316,She studies hard for the test.
+317,It appears suddenly.
+318,We return home safely.
+319,They continue working.
+320,I remember your face.
+321,You understand the lesson.
+322,He asks for water.
+323,She gives an opinion.
+324,It comes from Italy.
+325,We travel light.
+326,They sell old books.
+327,I don't feel good.
+328,You don't need help.
+329,He doesn't drive fast.
+330,She doesn't speak French.
+331,It doesn't work well.
+332,We don't watch movies.
+333,They don't live in the city.
+334,I work every day.
+335,You like my new car.
+336,He lives near the beach.
+337,She reads the newspaper.
+338,It costs too much.
+339,We eat dinner together.
+340,They watch TV at night.
+341,I drink orange juice.
+342,You call your family.
+343,He walks to the store.
+344,She plays the guitar.
+345,It breaks the silence.
+346,We learn quickly.
+347,They meet at the cafe.
+348,I believe in you.
+349,You open the window.
+350,He wears a hat.
+351,Do I need to go?
+352,Do you like coffee?
+353,Does he work here?
+354,Does she live nearby?
+355,Does it rain often?
+356,Do we have time?
+357,Do they speak English?
+358,Do I look tired?
+359,Do you want tea?
+360,Does he drive a car?
+361,Does she cook well?
+362,Does it feel cold?
+363,Do we know the answer?
+364,Do they watch sports?
+365,Do I understand?
+366,Do you study hard?
+367,Does he help you?
+368,Does she walk to work?
+369,Does it sound good?
+370,Do we need more food?
+371,Do they like the movie?
+372,Do I have your number?
+373,Do you feel happy?
+374,Does he listen to music?
+375,Does she read books?
+376,Does it happen often?
+377,Do we need to hurry?
+378,Do they know the way?
+379,Do I talk too fast?
+380,Do you remember the name?
+381,Does he smoke?
+382,Does she drink water every day?
+383,Does it look strange?
+384,Do we sing together?
+385,Do they travel a lot?
+386,Do I wait here?
+387,Do you want to leave?
+388,Does he play the piano?
+389,Does she teach history?
+390,Does it cost too much?
+391,Do we share this?
+392,Do they visit you?
+393,Do I start now?
+394,Do you have a pet?
+395,Does he wear glasses?
+396,Does she write emails?
+397,Does it need repair?
+398,Do we watch the news?
+399,Do they live in an apartment?
+400,Do I call you later?
+401,Do you need a pen?
+402,Does he take the bus?
+403,Does she open the store?
+404,Does it show the weather?
+405,Do we believe them?
+406,Do they eat meat?
+407,Do I need a ticket?
+408,Do you like this color?
+409,Does he have a big family?
+410,Does she know my name?
+411,Does it work without power?
+412,Do we have enough time?
+413,Do they agree with us?
+414,Do I sound angry?
+415,Do you study at night?
+416,Does he clean his room?
+417,Does she cook breakfast?
+418,Does it break easily?
+419,Do we speak clearly?
+420,Do they look alike?
+421,Do I have to wait?
+422,Do you know my job?
+423,Does he live far away?
+424,Does she need a new coat?
+425,Does it smell bad?
+426,Do we have a plan?
+427,Do they walk home?
+428,Do I look good?
+429,Do you enjoy your work?
+430,Does he play computer games?
+431,Does she wear a uniform?
+432,Does it make sense?
+433,Do we travel tomorrow?
+434,Do they help their parents?
+435,Do I need a doctor?
+436,Do you remember the song?
+437,Does he drink too much coffee?
+438,Does she teach young children?
+439,Does it happen every day?
+440,Do we have a map?
+441,Do they finish early?
+442,Do I need to be quiet?
+443,Do you have time for me?
+444,Does he write a lot?
+445,Does she work on weekends?
+446,Does it look different?
+447,Do we understand the rules?
+448,Do they need a ride?
+449,Do I need to buy milk?
+450,Do you live in a house?
+451,Look at the board.
+452,Listen to me.
+453,Open the door.
+454,Close the window.
+455,Sit down.
+456,Stand up.
+457,Come here.
+458,Go away.
+459,Wait for me.
+460,Stop talking.
+461,Start now.
+462,"Help me, please."
+463,Read this book.
+464,Write your name.
+465,Give me the pen.
+466,Take this.
+467,Be quiet.
+468,Don't move.
+469,Don't worry.
+470,Turn left.
+471,Turn right.
+472,Repeat after me.
+473,Call a doctor.
+474,Eat your food.
+475,Drink some water.
+476,Finish your work.
+477,Remember this.
+478,Forget that problem.
+479,Show me the map.
+480,Tell me the truth.
+481,Ask a question.
+482,Answer the phone.
+483,Be careful.
+484,Don't run.
+485,Don't touch it.
+486,Enjoy your trip.
+487,Have a good day.
+488,Keep your promise.
+489,Leave your bags here.
+490,Put the book on the table.
+491,Try again.
+492,Use this key.
+493,Walk slowly.
+494,Say it again.
+495,Don't be late.
+496,Come in.
+497,Go out.
+498,Be patient.
+499,Drive safely.
+500,Listen carefully.

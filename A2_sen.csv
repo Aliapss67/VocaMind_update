@@ -1,0 +1,501 @@
+ID,Sentence
+1,I visited my aunt last week.
+2,She cooked dinner yesterday.
+3,We watched a movie on Friday.
+4,He didn't finish his work.
+5,They walked on the beach.
+6,The train arrived on time.
+7,I didn't enjoy the party.
+8,The kids played outside.
+9,He called me this morning.
+10,She stopped the car suddenly.
+11,We needed more time.
+12,You cleaned your room.
+13,I traveled to France two years ago.
+14,They listened to the radio.
+15,He didn't like the new song.
+16,The computer worked fine yesterday.
+17,I didn't open the package.
+18,She phoned her mother.
+19,We studied for the test.
+20,The storm started quickly.
+21,He lived in London for a year.
+22,I didn't want any more cake.
+23,They helped their neighbour.
+24,You answered all the questions.
+25,The cat jumped off the sofa.
+26,I ate pizza for lunch.
+27,She saw a beautiful bird.
+28,He went to the gym.
+29,We drank coffee together.
+30,They came home late.
+31,I bought a new shirt.
+32,You gave me a nice present.
+33,He found his keys.
+34,She took a picture.
+35,It began to rain heavily.
+36,We had a great time.
+37,They made a decision.
+38,I wrote an email to my boss.
+39,He spoke to the manager.
+40,She knew the secret.
+41,We didn't go to the cinema.
+42,They lost the match.
+43,I felt sick yesterday.
+44,He ran three kilometers.
+45,She woke up early.
+46,The children sang a song.
+47,We met at the park.
+48,I left my phone at home.
+49,They read the newspaper.
+50,He slept for ten hours.
+51,I was very busy yesterday.
+52,You were late for the meeting.
+53,He was at his cousin's house.
+54,She was happy about the news.
+55,It was a cold and rainy day.
+56,We were tired after the flight.
+57,They were the first to arrive.
+58,I wasn't home last night.
+59,He was a good student.
+60,The food was delicious.
+61,We weren't ready for the test.
+62,My parents were in Italy.
+63,The movie was very long.
+64,I was interested in the topic.
+65,You were right about the time.
+66,Did you call him?
+67,Did he come to the party?
+68,Did she see the accident?
+69,Did they enjoy the concert?
+70,Did it snow last winter?
+71,Did you finish your homework?
+72,Did he like his gift?
+73,Did we forget something important?
+74,Did they buy a new TV?
+75,Was he at the office?
+76,Were you tired?
+77,Was it a difficult exam?
+78,Were they ready to go?
+79,Was she angry with you?
+80,Where did you go yesterday?
+81,What did you eat for dinner?
+82,When did they arrive?
+83,Who was with you?
+84,Why were you late?
+85,How did he fix the computer?
+86,Did you have fun at the mall?
+87,Did she tell you her secret?
+88,Did the bus leave on time?
+89,Was your flight delayed?
+90,Where were we born?
+91,I am going to study tonight.
+92,She is going to travel next month.
+93,We are going to buy a new fridge.
+94,He is not going to watch the game.
+95,They are going to help us move.
+96,I am going to clean my room now.
+97,You are going to start a new hobby.
+98,It is going to be a sunny day.
+99,We are not going to wait for them.
+100,She is going to learn Spanish.
+101,Are you going to call him?
+102,Is he going to resign?
+103,Are they going to meet us here?
+104,What are you going to do this weekend?
+105,Where is she going to work?
+106,We are going to paint the kitchen yellow.
+107,They are not going to accept the offer.
+108,I am going to book the tickets online.
+109,He is going to spend his vacation in Spain.
+110,Is it going to snow tomorrow?
+111,My house is bigger than yours.
+112,Sarah is taller than her brother.
+113,This test is easier than the last one.
+114,The blue car is more expensive than the red one.
+115,English is more useful than Latin.
+116,He is the tallest student in the class.
+117,This is the biggest city in the country.
+118,It was the most interesting book I have ever read.
+119,Yesterday was the hottest day of the summer.
+120,She sings better than me.
+121,My old phone was worse than my new one.
+122,The film was less boring than the play.
+123,John drives faster than Alex.
+124,This is the best coffee in the world.
+125,Which one is the worst idea?
+126,There is a book on the table.
+127,There are two cups in the sink.
+128,There isn't any milk left.
+129,There aren't many people here.
+130,Is there any sugar in the coffee?
+131,Are there many shops nearby?
+132,We have a lot of work to do.
+133,I bought a few apples.
+134,She has many friends at school.
+135,We need a little more time.
+136,He eats too much chocolate.
+137,I don't have much money.
+138,Some students are late today.
+139,Any student can join the club.
+140,Are there some pens in the drawer?
+141,There was a big accident yesterday.
+142,There were no chairs left.
+143,I have enough food for everyone.
+144,She put a few clothes in the bag.
+145,Most people agree with the decision.
+146,There is too much noise outside.
+147,There are too many cars on the road.
+148,I have enough energy for the trip.
+149,There isn't much water left.
+150,Are there many differences?
+151,I am happy because I got a new job.
+152,She left early because she was tired.
+153,"He studied hard, so he passed the exam."
+154,"The weather was bad, so we stayed home."
+155,I didn't call him because I lost his number.
+156,"It was raining, so I took an umbrella."
+157,She smiled because she was excited.
+158,"We were hungry, so we ordered food."
+159,The phone is off because the battery is dead.
+160,"He forgot his wallet, so I paid for the lunch."
+161,"I like tea, but I don't like coffee."
+162,"He is rich, but he is not happy."
+163,"Although it was cold, we went for a walk."
+164,"Although she is busy, she helped me."
+165,"I finished the book, but I forgot the ending."
+166,"It is expensive, but it is worth the price."
+167,"But is a small word, but it changes the meaning."
+168,"He can run fast, but he gets tired quickly."
+169,"Although I don't speak French, I understood the sign."
+170,"We tried hard, but we did not succeed."
+171,Do you want tea or coffee?
+172,You can pay with cash or card.
+173,I went to the park and read a book.
+174,She is smart and kind.
+175,We can meet on Monday or Tuesday.
+176,"I need apples, oranges, and bananas."
+177,He speaks English and German.
+178,"And then, we went home."
+179,Choose the red or the blue shirt.
+180,He took a shower and then went to bed.
+181,That is the woman who works in the bank.
+182,This is the key that opens the door.
+183,We should do this quickly.
+184,She sings very beautifully.
+185,He runs fast every morning.
+186,They visit us often.
+187,I always wake up at 7 AM.
+188,We sometimes eat out.
+189,She never drinks soda.
+190,I saw the girl who was crying.
+191,I wake up early on weekdays.
+192,We see him rarely these days.
+193,She visits her grandmother once a week.
+194,He drove the car carefully.
+195,The students listened attentively.
+196,The baby slept soundly.
+197,They left the restaurant quickly.
+198,She speaks English fluently.
+199,I waited for them patiently.
+200,We found the place easily.
+201,He explained the situation clearly.
+202,The concert started exactly at eight.
+203,I can hardly believe it.
+204,They usually go jogging in the morning.
+205,She sometimes forgets her keys.
+206,We often eat dinner together.
+207,He almost missed the train.
+208,The answer is absolutely correct.
+209,You should wear a coat because it's freezing.
+210,"Although the sun was shining, it was cold."
+211,He likes both dogs and cats.
+212,I need a pencil or a pen.
+213,I didn't watch the movie but I read the book.
+214,"They are tired, so they are going to bed early."
+215,She failed the test because she didn't study.
+216,"While I was studying, the phone rang."
+217,I'll call you when I arrive.
+218,"Before you leave, check the door."
+219,"After lunch, we will go shopping."
+220,We can start the lesson if everyone is ready.
+221,I am working on a new project.
+222,She is cooking dinner right now.
+223,We are watching a match.
+224,He is not helping me with the bags.
+225,They are building a new house.
+226,The baby is sleeping peacefully.
+227,I am not listening to the radio.
+228,You are learning very fast.
+229,It is getting colder outside.
+230,We are not waiting for him.
+231,She is wearing a beautiful dress.
+232,He is writing an email to his client.
+233,They are having a party tonight.
+234,I am thinking about my vacation.
+235,The children are playing quietly.
+236,You are sitting in my spot.
+237,He is running in the park today.
+238,She is preparing for her presentation.
+239,We are discussing the problem now.
+240,I am travelling to the capital next week.
+241,Are you listening to me?
+242,Is he studying for the test?
+243,Is she coming to the party?
+244,Are they working late tonight?
+245,What are you doing now?
+246,Where is he going?
+247,Why are we waiting here?
+248,Is it raining outside?
+249,Are you enjoying the food?
+250,What are the kids playing?
+251,Is he telling the truth?
+252,Are we leaving soon?
+253,Are you feeling better today?
+254,Is she wearing her new shoes?
+255,Who is he talking to?
+256,I can swim very well.
+257,She can speak three languages.
+258,He can't come to the meeting.
+259,We can meet tomorrow morning.
+260,They can help you with your homework.
+261,Can you open the window?
+262,Can he drive a truck?
+263,I can see the mountains from here.
+264,The baby can't walk yet.
+265,Can I borrow your pen?
+266,I could read when I was four.
+267,Could you pass me the salt?
+268,They couldn't find the address.
+269,She could play the guitar well.
+270,We couldn't understand the instructions.
+271,I must finish this work today.
+272,You must wear a seatbelt in the car.
+273,He has to wake up early for work.
+274,She doesn't have to work on Fridays.
+275,Do we have to buy a ticket?
+276,You must not park here.
+277,I must remember to call my mother.
+278,They had to leave because of the rain.
+279,Does she have to clean the whole room?
+280,We must be careful with that machine.
+281,You should study more for the test.
+282,He shouldn't drink so much coffee.
+283,They should apologize for their mistake.
+284,Should I wear a jacket?
+285,We should try that new restaurant.
+286,She should rest and see a doctor.
+287,You shouldn't waste time on video games.
+288,Should we tell him the truth?
+289,"I should go home now, it's late."
+290,The government should improve public transport.
+291,What kind of music do you like?
+292,Where did you put the keys?
+293,When is the next bus arriving?
+294,Why is the door locked?
+295,How much does this phone cost?
+296,Whose book is this on the desk?
+297,"Which color do you prefer, red or blue?"
+298,How often do you go to the gym?
+299,What were you doing when I called?
+300,Where are we going to eat lunch?
+301,When did you start learning English?
+302,Why is she laughing so loud?
+303,How do you spell your last name?
+304,Whose turn is it to wash the dishes?
+305,Which way is the station?
+306,How long does it take to finish the report?
+307,What time did you wake up today?
+308,Where were you born?
+309,When are they coming back from their trip?
+310,Why did you choose this university?
+311,How far is your house from here?
+312,What is your biggest fear?
+313,Where can I buy fresh bread?
+314,When should we meet again?
+315,Why are you wearing a hat inside?
+316,How was your weekend?
+317,What are you going to wear tomorrow?
+318,Where did you travel last summer?
+319,When did the class end?
+320,Why don't you like seafood?
+321,How many people are coming to the party?
+322,What did you think of the new film?
+323,Where were the children playing?
+324,When does the store close on Sundays?
+325,Why can't he lift that heavy box?
+326,How do you feel about the change?
+327,What size shoes do you wear?
+328,Where do you keep the spare key?
+329,When are we going to discuss the details?
+330,Why did you change your mind?
+331,How much money do you need?
+332,What time is the flight?
+333,Where is the nearest post office?
+334,When is the deadline for the project?
+335,Why are they moving to a new city?
+336,How many books did you read last year?
+337,What is your favorite kind of food?
+338,Where exactly did you see the accident?
+339,When do you usually have dinner?
+340,Why is this laptop so slow?
+341,This is the most beautiful garden I have ever seen.
+342,She is more patient with children than I am.
+343,This jacket is too small for me.
+344,I have enough information to write the report.
+345,It's too late to catch the last bus.
+346,"First, turn on the computer."
+347,"Next, log in with your password."
+348,"Then, open the file."
+349,"After that, you can start working."
+350,"Finally, save your progress."
+351,The dog is very old but still active.
+352,The soup is too hot to eat.
+353,We live in a quiet neighborhood.
+354,That was a terrible mistake.
+355,This road is much safer than the other one.
+356,"First of all, let me introduce myself."
+357,The new employee is very friendly.
+358,My phone battery is almost dead.
+359,The journey was longer than we expected.
+360,That is the most difficult question on the test.
+361,The keys are in the drawer.
+362,We are meeting at 3 o'clock.
+363,The cat is sleeping under the table.
+364,She lives near the post office.
+365,I'll see you on Friday.
+366,The book is on the shelf.
+367,The party starts at eight in the evening.
+368,They are walking through the park.
+369,The pen is between the book and the notebook.
+370,The flight is before noon.
+371,The car is parked in front of the house.
+372,He stood behind the curtain.
+373,We waited for an hour.
+374,I borrowed the money from my brother.
+375,She is looking at the picture.
+376,They traveled by bus.
+377,We talked about the new plan.
+378,The box is full of old photos.
+379,I put the sweater into the closet.
+380,He walked across the street.
+381,The children ran around the tree.
+382,We will discuss this after dinner.
+383,She is afraid of spiders.
+384,I am tired of waiting.
+385,You should be proud of your effort.
+386,The museum is open from 9 to 5.
+387,They arrived at the airport early.
+388,He sat next to his friend.
+389,I got a present for my birthday.
+390,This gift is for you.
+391,She works with her father.
+392,We live on the third floor.
+393,The weather is different from last week.
+394,He got angry with the customer.
+395,I am interested in history.
+396,The concert is during the summer.
+397,We walked along the river.
+398,The meeting is on Monday morning.
+399,He is waiting for the results.
+400,I wrote the letter with a blue pen.
+401,She is good at drawing.
+402,They drove past the school.
+403,The map is on top of the desk.
+404,We will be back in twenty minutes.
+405,The store is opposite the bank.
+406,I dream of traveling the world.
+407,He complained about the service.
+408,She took the keys out of her bag.
+409,The plane flew over the city.
+410,We talked until midnight.
+411,I am relying on you.
+412,He is different to his brother.
+413,She gave a speech to the class.
+414,They searched for hours.
+415,The children climbed up the tree.
+416,We walked down the stairs.
+417,I put my coat over the chair.
+418,He threw the ball to the dog.
+419,She is worried about the presentation.
+420,They are responsible for the mistake.
+421,I bought the ticket online.
+422,We met at the corner of the street.
+423,The train leaves at exactly 6:00 PM.
+424,He put the documents into the file.
+425,I received a letter from my pen pal.
+426,She is sitting by the window.
+427,They walked toward the exit.
+428,I am coming home for the holidays.
+429,He works from home.
+430,We talked during the break.
+431,I think this is a good idea.
+432,"In my opinion, the film was too long."
+433,Do you agree with the plan?
+434,I prefer tea to coffee.
+435,She hates washing the dishes.
+436,He loves playing video games.
+437,We enjoyed the concert very much.
+438,They don't mind waiting a little longer.
+439,How do you feel about the new rules?
+440,I believe that she is honest.
+441,What do you think about this painting?
+442,I am excited about the trip.
+443,She was disappointed with the result.
+444,He felt relieved after the exam.
+445,We are bored with this game.
+446,The news made me sad.
+447,I am sure that he will succeed.
+448,Maybe we should try again later.
+449,Perhaps they will join us.
+450,I am certain of his innocence.
+451,It seems like a good opportunity.
+452,She hopes to see him soon.
+453,I agree that we should change the date.
+454,He disagrees with my point of view.
+455,They were surprised by the early delivery.
+456,I'm looking forward to the weekend.
+457,She doesn't like the new uniform.
+458,Do you like Italian food?
+459,I can't stand loud noises.
+460,He prefers to study alone.
+461,We were nervous before the interview.
+462,I am happy with my progress.
+463,She felt guilty about the lie.
+464,He doesn't believe in ghosts.
+465,I am not sure if I can make it.
+466,It looks like rain is coming.
+467,I would rather stay home than go out.
+468,They prefer the old system.
+469,I don't think that's true.
+470,She wishes she could fly.
+471,He regrets selling his car.
+472,We are keen on starting immediately.
+473,Are you certain about the time?
+474,I was annoyed by the constant noise.
+475,She is passionate about her work.
+476,He cares about his reputation.
+477,We hope for better results next time.
+478,I don't mind helping you.
+479,It is possible that he forgot.
+480,It is unlikely that they will win.
+481,She is interested in learning German.
+482,He is good at solving puzzles.
+483,I am terrible at cooking.
+484,We think the price is too high.
+485,They believe in working together.
+486,What is your opinion of the new policy?
+487,I am totally opposed to the idea.
+488,She agrees with me entirely.
+489,He is delighted to be here.
+490,We are glad to see you safe.
+491,I'm worried about the test results.
+492,She is proud of her children.
+493,I feel that we did our best.
+494,It seems that no one is home.
+495,They are curious about the new neighbors.
+496,I really like your new haircut.
+497,He is tired from the long trip.
+498,We are grateful for your assistance.
+499,She is determined to succeed.
+500,I love this city!
